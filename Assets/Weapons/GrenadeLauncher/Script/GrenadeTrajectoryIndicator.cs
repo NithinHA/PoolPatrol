@@ -72,6 +72,7 @@ namespace Weapon
 
         private readonly List<SpriteRenderer> _arcDots = new();
         private readonly List<SpriteRenderer> _ringDots = new();
+        private readonly List<Collider2D> _hits = new();
         private SpriteRenderer _marker;
         private Color _currentColor;
         private bool _built;
@@ -269,7 +270,8 @@ namespace Weapon
 
         private bool AnyEnemyIn(Vector2 center, float radius)
         {
-            foreach (Collider2D col in Physics2D.OverlapCircleAll(center, radius, m_EnemyLayerMask))
+            Utils.OverlapQuery.Circle(center, radius, m_EnemyLayerMask, _hits);
+            foreach (Collider2D col in _hits)
             {
                 if (col.CompareTag(Constants.GameConstants.TAG_Enemy))
                     return true;

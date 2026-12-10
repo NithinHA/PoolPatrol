@@ -63,10 +63,12 @@ namespace Weapon
             base.Hide();
         }
 
+        private readonly System.Collections.Generic.List<Collider2D> _hits = new();
+
         private bool CheckEnemyInCone(Vector2 origin, Vector2 direction, float range, float halfAngle)
         {
-            Collider2D[] hits = Physics2D.OverlapCircleAll(origin, range, m_EnemyLayerMask);
-            foreach (Collider2D col in hits)
+            Utils.OverlapQuery.Circle(origin, range, m_EnemyLayerMask, _hits);
+            foreach (Collider2D col in _hits)
             {
                 Vector2 toEnemy = (Vector2)col.transform.position - origin;
                 if (Vector2.Angle(direction, toEnemy) <= halfAngle)

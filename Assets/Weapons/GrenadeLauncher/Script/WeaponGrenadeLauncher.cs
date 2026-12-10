@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Abilities;
 using Enemy;
 using Enemy.Death;
@@ -52,6 +53,10 @@ namespace Weapon
         [Tooltip("One prefab serves cannonballs, grenades and bomblets. Each shot passes its own profile.")]
         [SerializeField] private Grenade m_GrenadePrefab;
         [SerializeField] private ParticleSystem m_MuzzleFlash;
+        [Tooltip("Grenades created when the launcher first activates. One Max-combo volley is 1 + 4.")]
+        [Min(0)] [SerializeField] private int m_GrenadePrewarm = 5;
+        [Tooltip("Most idle grenades kept for reuse. Extras are destroyed when they finish, which caps memory.")]
+        [Min(1)] [SerializeField] private int m_GrenadePoolMax = 10;
 
         [Header("Tap: cannonball")]
         [SerializeField] private GrenadeProfile m_Cannonball = new()
@@ -136,6 +141,10 @@ namespace Weapon
                  "On: every enemy the chain kills adds one to the streak.")]
         [SerializeField] private bool m_ComboCreditPerKill;
 
+        [Header("Blast targets")]
+        [Tooltip("Layers a landing checks. Enemies, plus the player for enemy-fired grenades.")]
+        [SerializeField] private LayerMask m_HitMask = (1 << 8) | (1 << 3);
+
         [Header("Explosion FX")]
         [SerializeField] private bool m_SpawnExplosionVfx = true;
         [SerializeField] private PoolableItemType m_ExplosionVfx = PoolableItemType.BulletComboExplosion;
@@ -157,6 +166,12 @@ namespace Weapon
 
         private PlayerCombo.ComboLevel _comboLevel = PlayerCombo.ComboLevel.Low;
         private IRunModifierService _modifiers;
+
+        private readonly Stack<Grenade> _grenadePool = new();
+        private readonly List<Collider2D> _hits = new();
+        private System.Action<Grenade> _releaseGrenade;
+        private Vector3 _grenadeBaseScale = Vector3.one;
+        private bool _poolReady;
 
         /// <summary>Fully charged blast radius, including run upgrades.</summary>
         public float ExplosionRadius => _modifiers != null
@@ -200,6 +215,56 @@ namespace Weapon
         private Vector2 RangeOrigin => _weaponController != null
             ? (Vector2)_weaponController.transform.position
             : (Vector2)FirePoint.position;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            EnsureGrenadePool();
+        }
+
+        private void EnsureGrenadePool()
+        {
+            if (_poolReady || m_GrenadePrefab == null)
+                return;
+            _poolReady = true;
+            _releaseGrenade = ReleaseGrenade;
+            _grenadeBaseScale = m_GrenadePrefab.transform.localScale;
+
+            int count = Mathf.Min(m_GrenadePrewarm, m_GrenadePoolMax);
+            for (int i = 0; i < count; i++)
+            {
+                Grenade grenade = Instantiate(m_GrenadePrefab);
+                grenade.gameObject.SetActive(false);
+                _grenadePool.Push(grenade);
+            }
+        }
+
+        private Grenade GetGrenade(Vector2 position)
+        {
+            EnsureGrenadePool();
+            while (_grenadePool.Count > 0)
+            {
+                Grenade pooled = _grenadePool.Pop();
+                if (pooled == null)
+                    continue;   // destroyed with its scene
+                pooled.transform.SetPositionAndRotation(position, Quaternion.identity);
+                pooled.gameObject.SetActive(true);
+                return pooled;
+            }
+            return Instantiate(m_GrenadePrefab, position, Quaternion.identity);
+        }
+
+        private void ReleaseGrenade(Grenade grenade)
+        {
+            // The launcher can be gone (scene unloaded) while a grenade was still finishing.
+            if (this == null || _grenadePool.Count >= m_GrenadePoolMax)
+            {
+                Destroy(grenade.gameObject);
+                return;
+            }
+            grenade.gameObject.SetActive(false);
+            _grenadePool.Push(grenade);
+        }
 
 #region Aiming
 
@@ -267,12 +332,11 @@ namespace Weapon
                 return;
             }
 
-            Grenade grenade = Instantiate(m_GrenadePrefab, from, Quaternion.identity);
-            if (!Mathf.Approximately(sizeMultiplier, 1f))
-                grenade.transform.localScale *= sizeMultiplier;
+            Grenade grenade = GetGrenade(from);
+            grenade.transform.localScale = _grenadeBaseScale * sizeMultiplier;
 
             volley.Track(grenade);
-            grenade.Launch(from, to, speed, radius, generation, profile, volley.OnGrenadeDetonated);
+            grenade.Launch(from, to, speed, radius, generation, profile, volley.DetonateHandler, _releaseGrenade);
         }
 
 #endregion
@@ -336,7 +400,8 @@ namespace Weapon
             int kills = 0;
             bool playerHit = false;
 
-            foreach (Collider2D col in Physics2D.OverlapCircleAll(center, radius))
+            OverlapQuery.Circle(center, radius, m_HitMask, _hits);
+            foreach (Collider2D col in _hits)
             {
                 if (col.CompareTag(Constants.GameConstants.TAG_Enemy))
                 {

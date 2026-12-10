@@ -19,7 +19,9 @@ namespace Pooling
         {
             public PoolableItemType Type;
             public GameObject Prefab;
+            [Tooltip("Objects created up front when the scene loads, so the first uses in a fight don't instantiate.")]
             public int DefaultCapacity = 10;
+            [Tooltip("Most inactive objects kept. Extras returned beyond this are destroyed.")]
             public int MaxSize = 50;
         }
 
@@ -58,8 +60,27 @@ namespace Pooling
                 );
 
                 m_Pools[config.Type] = pool;
+                Prewarm(pool, capturedConfig, poolContainer.transform);
             }
         }
+
+        /// <summary>
+        /// Unity's ObjectPool treats defaultCapacity as a size hint only and creates objects lazily.
+        /// Fill it now, while the scene loads, so a fight never pays for the first instantiations.
+        /// </summary>
+        private void Prewarm(ObjectPool<IPoolableObject> pool, PoolConfig config, Transform parent)
+        {
+            int count = Mathf.Min(config.DefaultCapacity, config.MaxSize);
+            for (int i = 0; i < count; i++)
+            {
+                IPoolableObject item = CreatePooledObject(config, parent);
+                if (item == null)
+                    return;
+                pool.Release(item);
+            }
+        }
+
+        public bool HasPool(PoolableItemType type) => m_Pools.ContainsKey(type);
 
         private IPoolableObject CreatePooledObject(PoolConfig config, Transform parent)
         {

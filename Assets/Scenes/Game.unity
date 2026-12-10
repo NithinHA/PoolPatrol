@@ -11630,6 +11630,10 @@ MonoBehaviour:
     Prefab: {fileID: 5635726117536631830, guid: 9e44249ef5064d0418b660aec7af5865, type: 3}
     DefaultCapacity: 10
     MaxSize: 40
+  - Type: 9
+    Prefab: {fileID: 5887320977074541286, guid: 5ddef8137735c4e42889ec54ef013a38, type: 3}
+    DefaultCapacity: 8
+    MaxSize: 24
 --- !u!4 &1365302566
 Transform:
   m_ObjectHideFlags: 0

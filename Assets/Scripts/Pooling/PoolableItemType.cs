@@ -15,5 +15,6 @@ namespace Pooling
         DroppedHeart,
         DroppedCoinPouch,
         ScoreBubble,
+        EnemyDeathParticles,
     }
 }

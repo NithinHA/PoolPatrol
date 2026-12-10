@@ -1,3 +1,4 @@
+using System;
 using Player;
 using UnityEngine;
 
@@ -35,6 +36,9 @@ namespace Weapon
         /// <summary>Combo level when the trigger was pulled. Sets the size of the chain reaction.</summary>
         public PlayerCombo.ComboLevel ComboLevel { get; }
 
+        /// <summary>Cached <see cref="OnGrenadeDetonated"/> delegate, shared by every grenade in the volley.</summary>
+        public Action<Grenade> DetonateHandler { get; }
+
         public GrenadeVolley(WeaponGrenadeLauncher launcher, WeaponAttack attack, BulletSource source,
                              PlayerCombo.ComboLevel comboLevel)
         {
@@ -42,6 +46,7 @@ namespace Weapon
             _attack = attack;
             Source = source;
             ComboLevel = comboLevel;
+            DetonateHandler = OnGrenadeDetonated;
         }
 
         /// <summary>Registers a grenade that belongs to this volley. Call before it can detonate.</summary>

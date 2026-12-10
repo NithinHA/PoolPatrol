@@ -1,10 +1,12 @@
-using System.Collections.Generic;
+using Pooling;
 using UnityEngine;
 
 namespace Enemy.Death
 {
-    public class ThrowDeathParticlesOnDeath: MonoBehaviour, IOnDeathEffect
+    public class ThrowDeathParticlesOnDeath : MonoBehaviour, IOnDeathEffect
     {
+        [Tooltip("Pooled death burst. Falls back to instantiating the prefab below if the scene has no such pool.")]
+        [SerializeField] private PoolableItemType m_PoolType = PoolableItemType.EnemyDeathParticles;
         [SerializeField] private ParticleSystem m_DeathParticlesPrefab;
         [SerializeField] private Color m_DeathParticlesColor = Color.white;
 
@@ -12,35 +14,38 @@ namespace Enemy.Death
         {
             if (parameters.CollidingObject == null)
             {
-                Failure();
+                Debug.Log("Something went wrong in ThrowDeathParticlesOnDeath!");
                 return;
             }
 
+            ObjectPoolManager pools = ObjectPoolManager.Instance;
+            if (pools != null && pools.HasPool(m_PoolType)
+                && pools.SpawnItem(m_PoolType, transform.position, Quaternion.identity) is MonoBehaviour pooled)
+            {
+                Configure(pooled.gameObject, parameters.CollisionDirection);
+                return;
+            }
+
+            if (m_DeathParticlesPrefab == null)
+                return;
             ParticleSystem deathParticles = Instantiate(m_DeathParticlesPrefab, transform.position, Quaternion.identity);
-            SetParticleColor(deathParticles);
-            SetParticleThrowDirection(deathParticles, parameters.CollisionDirection);
+            Configure(deathParticles.gameObject, parameters.CollisionDirection);
             deathParticles.Play();
         }
 
-        private void Failure()
+        private void Configure(GameObject fx, Vector2 direction)
         {
-            Debug.Log("Something went wrong in ThrowDeathParticlesOnDeath!");
-        }
+            if (fx.TryGetComponent(out EnemyDeathFx deathFx))
+            {
+                deathFx.Configure(m_DeathParticlesColor, direction);
+                return;
+            }
 
-        private void SetParticleColor(ParticleSystem deathParticles)
-        {
-            ParticleSystem.MainModule mainComponent = deathParticles.main;
-            mainComponent.startColor = m_DeathParticlesColor;
-        }
-        
-        private void SetParticleThrowDirection(ParticleSystem deathParticles, Vector3 bulletRbDirection)
-        {
-            Quaternion lookRotation = Quaternion.LookRotation(bulletRbDirection);
-            Vector3 eulerAngles = lookRotation.eulerAngles;
-
-            ParticleSystem.ShapeModule shape = deathParticles.shape;
-            Vector3 currentRotation = shape.rotation;
-            shape.rotation = new Vector3(eulerAngles.x, eulerAngles.y, currentRotation.z);
+            if (!fx.TryGetComponent(out ParticleSystem particles))
+                return;
+            ParticleSystem.MainModule main = particles.main;
+            main.startColor = m_DeathParticlesColor;
+            EnemyDeathFx.AimCone(particles, direction);
         }
     }
 }

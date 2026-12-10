@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+using Utils;
 
 namespace Weapon
 {
@@ -58,7 +60,7 @@ namespace Weapon
     ///
     /// It also plays its own cheap aftermath on the same GameObject, so nothing extra is pooled or
     /// spawned: an expanding shockwave ring, a scorch mark that fades out, and a burst of debris
-    /// particles. Then it destroys itself.
+    /// particles. Then it hands itself back to its owner's pool (or destroys itself if it has none).
     ///
     /// Runs on scaled time, so a paused run freezes it in place.
     /// </summary>
@@ -130,6 +132,9 @@ namespace Weapon
         [Tooltip("Debris particles per unit of blast radius (capped by the system's max particles).")]
         [Min(0f)] [SerializeField] private float m_DebrisPerRadius = 8f;
 
+        [Header("Direct hit")]
+        [SerializeField] private LayerMask m_EnemyMask = 1 << 8;
+
         /// <summary>Ground position (where it lands).</summary>
         public Vector2 Position { get; private set; }
 
@@ -165,6 +170,10 @@ namespace Weapon
         private Color _scorchColor = Color.black;
         private Color _shockwaveColor = Color.white;
         private Vector3 _bodyScaleAtSink;
+        private float _aftermathLife;
+        private Action<Grenade> _onFinished;
+
+        private static readonly List<Collider2D> s_Hits = new();
 
         private void Awake()
         {
@@ -197,10 +206,12 @@ namespace Weapon
         /// or on explosion (grenade). The grenade then cleans itself up.
         /// </summary>
         public void Launch(Vector2 from, Vector2 to, float groundSpeed, float radius, int generation,
-                           GrenadeProfile profile, Action<Grenade> onDetonate)
+                           GrenadeProfile profile, Action<Grenade> onDetonate, Action<Grenade> onFinished = null)
         {
             _profile = profile ?? new GrenadeProfile();
             _onDetonate = onDetonate;
+            _onFinished = onFinished;
+            ResetVisuals();
             _from = from;
             _to = to;
             Position = to;
@@ -223,6 +234,32 @@ namespace Weapon
             }
 
             _state = State.Flying;
+        }
+
+        /// <summary>Undoes everything a previous flight and aftermath changed, so a pooled grenade starts clean.</summary>
+        private void ResetVisuals()
+        {
+            WasDirectHit = false;
+            _shakeTimer = 0f;
+            _shakeOffset = Vector2.zero;
+
+            if (m_Body != null)
+                m_Body.localRotation = Quaternion.identity;
+            if (m_BodyRenderer != null)
+                m_BodyRenderer.enabled = true;
+            if (m_ShadowRenderer != null)
+            {
+                m_ShadowRenderer.enabled = true;
+                Color c = m_ShadowRenderer.color;
+                c.a = _shadowBaseAlpha;
+                m_ShadowRenderer.color = c;
+            }
+            if (m_Scorch != null)
+                m_Scorch.enabled = false;
+            if (m_Shockwave != null)
+                m_Shockwave.enabled = false;
+            if (m_Debris != null)
+                m_Debris.Clear();
         }
 
         private void Update()
@@ -387,7 +424,21 @@ namespace Weapon
                 m_ShadowRenderer.enabled = false;
             }
 
-            Destroy(gameObject, AftermathLifetime());
+            _aftermathLife = AftermathLifetime();
+        }
+
+        private void Finish()
+        {
+            _state = State.Idle;
+            if (m_Trail != null)
+                m_Trail.Clear();
+
+            Action<Grenade> finished = _onFinished;
+            _onFinished = null;
+            if (finished != null)
+                finished(this);
+            else
+                Destroy(gameObject);
         }
 
         private void StartExplosionAftermath()
@@ -422,6 +473,11 @@ namespace Weapon
         private void TickAftermath(float dt)
         {
             _timer += dt;
+            if (_timer >= _aftermathLife)
+            {
+                Finish();
+                return;
+            }
 
             if (_profile.Landing == GrenadeLanding.Sink)
             {
@@ -485,9 +541,10 @@ namespace Weapon
                 m_BodyRenderer.color = color;
         }
 
-        private static bool HasEnemyUnder(Vector2 point, float radius)
+        private bool HasEnemyUnder(Vector2 point, float radius)
         {
-            foreach (Collider2D col in Physics2D.OverlapCircleAll(point, radius))
+            OverlapQuery.Circle(point, radius, m_EnemyMask, s_Hits);
+            foreach (Collider2D col in s_Hits)
             {
                 if (col.CompareTag(Constants.GameConstants.TAG_Enemy)
                     && col.TryGetComponent(out Enemy.EnemyController enemy) && !enemy.IsDead)
