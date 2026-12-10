@@ -24,6 +24,9 @@ namespace Weapon
 
         private Crosshair _activeCrosshair;
 
+        // Scaled time, so a pause doesn't keep charging a held aim.
+        private float _holdStartTime;
+
         /// <summary>
         /// Fired whenever the active weapon changes (switch, or the loadout equipping one at game
         /// start). UI that caches per-weapon state (HUD ammo icons, weapon portrait) should rebind here
@@ -44,6 +47,7 @@ namespace Weapon
         protected override void Awake()
         {
             base.Awake();
+            DiscoverChildWeapons();
             m_PlayerController.OnPointerDownEvent += OnPointerDown;
             m_PlayerController.OnPointerUpdateEvent += OnPointerUpdate;
             m_PlayerController.OnHoldStartEvent += OnHoldStart;
@@ -95,6 +99,7 @@ namespace Weapon
         private void OnPointerDown(Vector2 mousePos)
         {
             _activeCrosshair = ObjectPoolManager.Instance.SpawnItem(PoolableItemType.Crosshair, mousePos, Quaternion.identity) as Crosshair;
+            UpdateCrosshairRange(mousePos);
         }
 
         private void OnPointerUpdate(Vector2 mousePos)
@@ -102,6 +107,7 @@ namespace Weapon
             if (_activeCrosshair != null)
             {
                 _activeCrosshair.transform.position = mousePos;
+                UpdateCrosshairRange(mousePos);
             }
 
             Vector2 direction = (mousePos - (Vector2)transform.position).normalized;
@@ -111,11 +117,15 @@ namespace Weapon
 
         private void OnHoldStart(Vector2 direction, Vector2 mousePos)
         {
-            if (m_RangeIndicator != null) m_RangeIndicator.Hide();
+            _holdStartTime = Time.time;
+
+            if (m_RangeIndicator != null && (ActiveWeapon == null || !ActiveWeapon.ShowRangeWhileAiming))
+                m_RangeIndicator.Hide();
+
             if (ActiveWeapon != null && ActiveWeapon.ProjectileIndicator != null)
             {
                 ActiveWeapon.ProjectileIndicator.Show(ActiveWeapon.Magazine.CanFire);
-                ActiveWeapon.ProjectileIndicator.UpdateAim(ActiveWeapon.FirePoint.position, direction, ActiveWeapon.BulletRange);
+                ActiveWeapon.ProjectileIndicator.UpdateAim(BuildAim(mousePos, true), ActiveWeapon.BulletRange);
             }
         }
 
@@ -123,7 +133,7 @@ namespace Weapon
         {
             if (ActiveWeapon != null && ActiveWeapon.ProjectileIndicator != null)
             {
-                ActiveWeapon.ProjectileIndicator.UpdateAim(ActiveWeapon.FirePoint.position, direction, ActiveWeapon.BulletRange);
+                ActiveWeapon.ProjectileIndicator.UpdateAim(BuildAim(mousePos, true), ActiveWeapon.BulletRange);
             }
         }
 
@@ -138,12 +148,19 @@ namespace Weapon
             Crosshair localCrosshair = _activeCrosshair;
             _activeCrosshair = null;
 
-            Vector2 directionPostRotation = (mousePos - (Vector2)transform.position).normalized;
+            AimContext aim = BuildAim(mousePos, m_PlayerController.LastReleaseWasHold);
             int streakAtFire = m_PlayerController.PlayerCombo.CurrentCombo;
-            WeaponAttack attack = ActiveWeapon.FireWeapon(directionPostRotation, BulletSource);
+            WeaponAttack attack = ActiveWeapon.FireWeapon(aim, BulletSource);
             if (attack != null)
             {
-                localCrosshair?.SubscribeToAttack(attack);
+                if (localCrosshair != null)
+                {
+                    // Point-targeted weapons may land somewhere other than the finger (clamped to
+                    // range), so the crosshair marks where the shot actually goes.
+                    localCrosshair.transform.position = ActiveWeapon.ResolveAimPoint(aim);
+                    localCrosshair.SetOutOfRange(false);
+                    localCrosshair.SubscribeToAttack(attack);
+                }
 
                 attack.OnHitSuccess += (hitPos) =>
                 {
@@ -161,6 +178,39 @@ namespace Weapon
             else
             {
                 localCrosshair?.FailedAttack();
+            }
+        }
+
+        private AimContext BuildAim(Vector2 pointer, bool isHold)
+        {
+            Vector2 firePoint = ActiveWeapon != null && ActiveWeapon.FirePoint != null
+                ? (Vector2)ActiveWeapon.FirePoint.position
+                : (Vector2)transform.position;
+            float holdDuration = isHold ? Time.time - _holdStartTime : 0f;
+            return new AimContext(transform.position, firePoint, pointer, isHold, holdDuration);
+        }
+
+        private void UpdateCrosshairRange(Vector2 pointer)
+        {
+            if (_activeCrosshair == null || ActiveWeapon == null)
+                return;
+            _activeCrosshair.SetOutOfRange(ActiveWeapon.IsOutOfRange(BuildAim(pointer, false)));
+        }
+
+        /// <summary>
+        /// Adds every weapon parented under this controller (active or not) to the switchable list,
+        /// so a new weapon only has to be dropped under the weapon holder. Entries set in the
+        /// inspector keep their order; discovered ones are appended.
+        /// </summary>
+        private void DiscoverChildWeapons()
+        {
+            m_AvailableWeapons ??= new List<WeaponBase>();
+            m_AvailableWeapons.RemoveAll(w => w == null);
+
+            foreach (WeaponBase weapon in GetComponentsInChildren<WeaponBase>(true))
+            {
+                if (!m_AvailableWeapons.Contains(weapon))
+                    m_AvailableWeapons.Add(weapon);
             }
         }
 

@@ -35,6 +35,14 @@ namespace Player
 
         [Header("Input Settings")]
         public float HoldThreshold = 0.15f;
+
+        /// <summary>
+        /// Whether the press that raised the latest <see cref="OnFireReleaseEvent"/> was a
+        /// tap-and-hold (held past <see cref="HoldThreshold"/>) rather than a quick tap. Valid
+        /// inside release listeners.
+        /// </summary>
+        public bool LastReleaseWasHold { get; private set; }
+
         private bool _isPointerDown;
         private bool _isHolding;
         private float _pointerDownTime;
@@ -119,6 +127,7 @@ namespace Player
 
                     if (Pointer.current.press.wasReleasedThisFrame)
                     {
+                        LastReleaseWasHold = _isHolding;
                         _isPointerDown = false;
                         _isHolding = false;
                         OnFireReleaseEvent?.Invoke(fireDir, worldPos);

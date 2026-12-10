@@ -41,6 +41,11 @@ namespace Weapon
         [SerializeField] protected ProjectileIndicatorBase m_ProjectileIndicator;
         public ProjectileIndicatorBase ProjectileIndicator => m_ProjectileIndicator;
 
+        [Tooltip("Keep the always-on range circle visible while the player holds to aim. Useful for " +
+                 "point-targeted weapons whose aim is clamped to the range.")]
+        [SerializeField] private bool m_ShowRangeWhileAiming;
+        public bool ShowRangeWhileAiming => m_ShowRangeWhileAiming;
+
         /// <summary>
         /// Provides access to ammo count, reload progress, and cooldown progress.
         /// UI classes should poll this directly — no events, no allocations.
@@ -107,6 +112,28 @@ namespace Weapon
 
             return attack;
         }
+
+        /// <summary>
+        /// Fires from a full aiming input. Direction-based weapons don't need more than the
+        /// direction, so by default this forwards to <see cref="FireWeapon(Vector2, BulletSource)"/>.
+        /// Point-targeted weapons override it. Same contract: null means the weapon did not fire.
+        /// </summary>
+        public virtual WeaponAttack FireWeapon(in AimContext aim, BulletSource source)
+        {
+            return FireWeapon(aim.Direction, source);
+        }
+
+        /// <summary>
+        /// True when the pointer is somewhere this weapon can't target. The controller tints the
+        /// crosshair to warn the player. Direction-based weapons can fire anywhere, so this is false.
+        /// </summary>
+        public virtual bool IsOutOfRange(in AimContext aim) => false;
+
+        /// <summary>
+        /// The world point this aim actually targets. The crosshair moves there when the shot fires.
+        /// Point-targeted weapons clamp it to their range; others return the pointer unchanged.
+        /// </summary>
+        public virtual Vector2 ResolveAimPoint(in AimContext aim) => aim.Pointer;
 
         /// <summary>
         /// Translates the run-modifier flag state into per-bullet behaviour. Only the player's

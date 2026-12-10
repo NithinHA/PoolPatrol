@@ -44,6 +44,19 @@ namespace Weapon
         public Action OnAttackComplete;
 
         /// <summary>
+        /// Fired when a burst of kills that belong together has finished, for example one explosion
+        /// in a grenade chain. Score listeners total the kills so far and show them right away, so
+        /// each explosion gets its own score bubble while the attack is still running.
+        /// </summary>
+        public Action OnKillBatchEnded;
+
+        /// <summary>
+        /// Marks the end of a kill batch (see <see cref="OnKillBatchEnded"/>). Attacks that kill in
+        /// one moment never need to call this; completing the attack scores whatever is left.
+        /// </summary>
+        public void EndKillBatch() => OnKillBatchEnded?.Invoke();
+
+        /// <summary>
         /// Every kill so far. Instant weapons (shotgun) kill inside <c>FireWeapon</c>, before anyone
         /// can subscribe to <see cref="OnKill"/>, so listeners read this first and then subscribe.
         /// </summary>
@@ -69,6 +82,7 @@ namespace Weapon
             OnHitFail = null;
             OnKill = null;
             OnAttackComplete = null;
+            OnKillBatchEnded = null;
             _kills.Clear();
         }
     }

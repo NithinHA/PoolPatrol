@@ -92,6 +92,10 @@ namespace Weapon
             ammo.CooldownDuration    = _modifiers.GetInverseFloat(StatId.FireRate, baseline.Ammo.CooldownDuration);
             weapon.ApplyAmmoSettings(ammo);
 
+            // Weapon-specific stats (explosion radius, …) are owned by the weapon itself.
+            if (weapon is IRunModifiableWeapon modifiable)
+                modifiable.ApplyRunModifiers(_modifiers);
+
             // Keep the range indicator in step with the new range.
             _weaponController.UpdateRangeIndicator();
 

@@ -45,6 +45,15 @@ namespace Abilities
         FoamBreaker,
         VineCutter,
         DamageRevenge,
+
+        // Appended (not grouped with the grenade stats above) because ability assets serialize
+        // StatId as an int. Inserting it earlier would renumber every entry after it.
+
+        /// <summary>
+        /// Grenade launcher: chain bomblet blast radius as a fraction of the main blast radius
+        /// (base 0.3). Flat modifiers add to the fraction ("Bigger Chain": +0.1 per level).
+        /// </summary>
+        ChainBlastFraction,
     }
 
     /// <summary>How a <see cref="StatModifier"/> combines with the base value.</summary>

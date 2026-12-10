@@ -50,6 +50,25 @@ own folder e.g. `HandGun/`, `Shotgun/`) plus controllers in `Assets/Scripts/Weap
 5. Add the weapon to `PlayerWeaponController.m_AvailableWeapons` so `SwitchWeapon()` can cycle to it.
    The controller calls `ActiveWeapon.Setup(this)` in `Awake` — call `Setup` again if you swap weapons.
 
+## Point-targeted weapons (grenade launcher pattern)
+
+`Assets/Weapons/GrenadeLauncher/` is the reference for weapons that target a *point* rather than a
+direction:
+
+- **`AimContext`** (origin, fire point, pointer, `IsHold`) is what the controller passes now. Override
+  `WeaponBase.FireWeapon(in AimContext, …)`, `IsOutOfRange(in AimContext)` (crosshair turns red) and
+  `ResolveAimPoint(in AimContext)` (crosshair snaps there on fire). Indicators override
+  `ProjectileIndicatorBase.UpdateAim(in AimContext, range)`. Direction-only weapons need none of this.
+  `PlayerController.LastReleaseWasHold` tells a tap from a tap-and-hold.
+- **Multi-stage attacks** (`GrenadeVolley`): resolve the `WeaponAttack` (OnHitSuccess/OnHitFail →
+  OnAttackComplete → Clear) only when the *whole* chain is done, and call `attack.EndKillBatch()` after
+  each stage so `ScoreKeeper` shows one score bubble per explosion.
+- **Weapon-specific run stats**: implement `IRunModifiableWeapon`; `WeaponStatBinder` calls it.
+- New weapons placed under the player's weapon holder are auto-added to `m_AvailableWeapons`.
+- Fake height in top-down: `GrenadeArc` (ground lerp + parabolic height → shadow, scale, screen lift).
+- Tap vs hold can be different shots: `AimContext.HoldDuration` drives charge-up (grenade blast radius);
+  `GrenadeProfile.Landing` picks `Sink` (cannonball, direct hit only) or `Explode` (fused blast).
+
 ## Gotchas
 
 - Shots that miss must trigger `OnHitFail` so `PlayerCombo.BreakCombo()` runs; successful hits trigger

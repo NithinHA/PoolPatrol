@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ccba0cb02c0a4444aaaa85ab2ed40ee3, type: 3}
+  m_Name: Ability_chain_blast
+  m_EditorClassIdentifier: 
+  Id: chain_blast
+  DisplayName: Bigger Chain
+  Icon: {fileID: 0}
+  Rarity: 1
+  Category: 1
+  WeaponFilter: 4
+  ArenaFilter: -1
+  RunRequirement: 0
+  Levels:
+  - Cost: 20
+    Description: Bomblet blast 40% of main
+    Modifiers:
+    - Stat: 20
+      Type: 0
+      Value: 0.1
+    InstantEffects: 
+  - Cost: 30
+    Description: Bomblet blast 50% of main
+    Modifiers:
+    - Stat: 20
+      Type: 0
+      Value: 0.1
+    InstantEffects: 
+  - Cost: 40
+    Description: Bomblet blast 60% of main
+    Modifiers:
+    - Stat: 20
+      Type: 0
+      Value: 0.1
+    InstantEffects: 
+  Prerequisites: []
+  Conflicts: []
+  SelectionWeight: 1

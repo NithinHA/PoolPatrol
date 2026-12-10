@@ -265,7 +265,8 @@ foreach (var (def, level) in owned)
 | `DamageRevenge` | `DamageRevengeHandler` on the player | ✅ |
 | `PiercingShot`, `BulletRebound` | `WeaponBase.BuildBulletTraits` → `Bullet.Configure` | ✅ |
 | `ToxicImmunity`, `StormImmunity`, `FoamBreaker`, `VineCutter` | — | ⏳ the arena hazards they counter don't exist yet. The flags are set correctly; whoever builds those hazards reads `GetFlag(...)`. |
-| `ExplosionRadius`, `HomingDuration` | — | ⏳ no grenade launcher yet. |
+| `ExplosionRadius` (full-charge blast), `ChainBlastFraction` (bomblet radius fraction) | `WeaponGrenadeLauncher` via `IRunModifiableWeapon` (called by `WeaponStatBinder`) | ✅ |
+| `HomingDuration` | — | ⏳ homing grenades not built. |
 
 Instant effects (`RestoreOneLife`, `RefillMagazine`) are handled in `PlayerStatBinder.OnInstantEffect`.
 

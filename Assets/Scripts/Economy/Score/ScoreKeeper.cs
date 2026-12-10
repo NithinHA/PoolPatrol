@@ -40,6 +40,7 @@ namespace Economy
         {
             public WeaponAttack Attack;
             public System.Action<WeaponAttack.Kill> KillHandler;
+            public System.Action BatchHandler;
             public int StreakAtFire;
             public int BaseValueSum;
             public int KillCount;
@@ -143,6 +144,10 @@ namespace Economy
 
             group.KillHandler = kill => AddKill(group, kill);
             attack.OnKill += group.KillHandler;
+            // Multi-stage attacks (grenade chains) mark each stage's end so it scores and shows its
+            // own bubble on the spot, instead of waiting out the resolution window.
+            group.BatchHandler = () => ScoreGroup(group);
+            attack.OnKillBatchEnded += group.BatchHandler;
             attack.OnAttackComplete += () => group.Resolved = true;
             _groups.Add(group);
         }
@@ -176,9 +181,13 @@ namespace Economy
         private static void Unbind(ShotGroup group)
         {
             if (group.Attack != null)
+            {
                 group.Attack.OnKill -= group.KillHandler;
+                group.Attack.OnKillBatchEnded -= group.BatchHandler;
+            }
             group.Attack = null;
             group.KillHandler = null;
+            group.BatchHandler = null;
         }
 
 #endregion

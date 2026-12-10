@@ -12,6 +12,8 @@ public class Crosshair : MonoBehaviour, IPoolableObject
     [SerializeField] private Color m_DefaultColor;
     [SerializeField] private Color m_HitColor;
     [SerializeField] private Color m_DisableColor;
+    [Tooltip("Tint while the pointer is outside the active weapon's reach (point-targeted weapons only).")]
+    [SerializeField] private Color m_OutOfRangeColor = new Color(1f, 0.25f, 0.2f, 1f);
     [Header("Lifetime Anim Values")]
     // Define target values
     [SerializeField] private float m_TargetDotSize = 0.05f;
@@ -41,6 +43,7 @@ public class Crosshair : MonoBehaviour, IPoolableObject
     private WeaponAttack _attack;
     private bool _isAttackActive = false;
     private bool _isAnimating = false;
+    private bool _isOutOfRange = false;
 
     private Sequence _generalAnimationSequence;
     private readonly float _generalAnimationDuration = .6f;
@@ -101,6 +104,7 @@ public class Crosshair : MonoBehaviour, IPoolableObject
 
         _isAttackActive = false;
         _isAnimating = false;
+        _isOutOfRange = false;
         _attack = null;
 
         m_Gfx.localScale = Vector3.one;
@@ -140,6 +144,20 @@ public class Crosshair : MonoBehaviour, IPoolableObject
         }
     }
 
+    /// <summary>
+    /// Tints the crosshair red while the pointer is outside the weapon's reach. Only acts on a
+    /// change, so it's cheap to call every frame and never fights the hit animation.
+    /// </summary>
+    public void SetOutOfRange(bool outOfRange)
+    {
+        if (_isOutOfRange == outOfRange)
+            return;
+
+        _isOutOfRange = outOfRange;
+        _propBlock.SetColor(ColorProperty, outOfRange ? m_OutOfRangeColor : m_DefaultColor);
+        m_Renderer.SetPropertyBlock(_propBlock);
+    }
+
     public void FailedAttack()
     {
         _propBlock.SetFloat(DotSizeProperty, m_StartDotSize);
@@ -147,7 +165,8 @@ public class Crosshair : MonoBehaviour, IPoolableObject
         _propBlock.SetFloat(RingDistanceProperty, m_StartRingDistance);
         _propBlock.SetFloat(LineLengthMinProperty, m_StartLineLengthMin);
         _propBlock.SetFloat(LineLengthMaxProperty, m_StartLineLengthMax);
-        _propBlock.SetColor(ColorProperty, m_DisableColor);
+        // An ignored out-of-range tap stays red, so the player can see why nothing fired.
+        _propBlock.SetColor(ColorProperty, _isOutOfRange ? m_OutOfRangeColor : m_DisableColor);
         m_Renderer.SetPropertyBlock(_propBlock);
         OnAttackComplete();
     }

@@ -55,6 +55,12 @@ namespace Enemy
 
         private bool _isDead;
 
+        /// <summary>
+        /// True once <see cref="Die"/> has run. The GameObject is destroyed only at the end of the
+        /// frame, so area attacks use this to skip enemies another blast has already killed.
+        /// </summary>
+        public bool IsDead => _isDead;
+
         void Awake()
         {
             _movement = GetComponent<EnemyMovement>();

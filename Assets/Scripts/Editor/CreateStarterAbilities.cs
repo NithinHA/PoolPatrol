@@ -232,6 +232,51 @@ namespace PoolPatrol.Editor
                 }),
             }));
 
+            // ── Weapon — Grenade Launcher ──────────────────────────────────
+            // Faster reload and magazine size come from the Any-weapon abilities above.
+
+            // Bigger Boom — +20% explosion radius per level.
+            all.Add(CreateAbility("blast_radius", "Bigger Boom", new()
+            {
+                Category     = AbilityCategory.Weapon,
+                WeaponFilter = WeaponKind.GrenadeLauncher,
+                Rarity       = AbilityRarity.Common,
+                Levels = MakeLevels(3, i => new AbilityLevel
+                {
+                    Cost        = 15 + i * 10,
+                    Description = $"Explosion radius +{20 * (i + 1)}%",
+                    Modifiers   = new() { Mod(StatId.ExplosionRadius, ModifierType.Percent, 0.20f) },
+                }),
+            }));
+
+            // Bigger Chain — bomblet blast radius fraction 30% → 60% (+0.1 flat per level).
+            all.Add(CreateAbility("chain_blast", "Bigger Chain", new()
+            {
+                Category     = AbilityCategory.Weapon,
+                WeaponFilter = WeaponKind.GrenadeLauncher,
+                Rarity       = AbilityRarity.Uncommon,
+                Levels = MakeLevels(3, i => new AbilityLevel
+                {
+                    Cost        = 20 + i * 10,
+                    Description = $"Bomblet blast {40 + 10 * i}% of main",
+                    Modifiers   = new() { Mod(StatId.ChainBlastFraction, ModifierType.Flat, 0.10f) },
+                }),
+            }));
+
+            // Long Lob — +20% throw range per level.
+            all.Add(CreateAbility("grenade_range", "Long Lob", new()
+            {
+                Category     = AbilityCategory.Weapon,
+                WeaponFilter = WeaponKind.GrenadeLauncher,
+                Rarity       = AbilityRarity.Common,
+                Levels = MakeLevels(3, i => new AbilityLevel
+                {
+                    Cost        = 10 + i * 10,
+                    Description = $"Throw range +{20 * (i + 1)}%",
+                    Modifiers   = new() { Mod(StatId.BulletRange, ModifierType.Percent, 0.20f) },
+                }),
+            }));
+
             // ── Arena-specific ─────────────────────────────────────────────
 
             // Piercing Shot — universal arena ability (doc says don't split).

@@ -21,6 +21,16 @@ namespace Weapon
         public abstract void UpdateAim(Vector2 origin, Vector2 direction, float range);
 
         /// <summary>
+        /// Updates the preview from a full aiming input. By default this aims from the fire point
+        /// along the aim direction. Point-targeted indicators (grenade arc) override it to use the
+        /// pointer position itself.
+        /// </summary>
+        public virtual void UpdateAim(in AimContext aim, float range)
+        {
+            UpdateAim(aim.FirePoint, aim.Direction, range);
+        }
+
+        /// <summary>
         /// Called by the weapon controller when the can-shoot state changes (reload, cooldown).
         /// Applies the appropriate color and notifies subclasses via OnCanShootChanged.
         /// </summary>
