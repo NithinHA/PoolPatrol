@@ -93,7 +93,7 @@ namespace UI.Menu
         {
             _selectedArena = arenaIndex;
             _selectedLevel = levelIndex;
-            m_LoadoutScreen.Show();
+            m_LoadoutScreen.Show(arenaIndex, levelIndex);
             GoTo(ScreenId.Loadout);
         }
 

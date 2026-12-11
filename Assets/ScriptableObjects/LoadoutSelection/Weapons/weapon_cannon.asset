@@ -21,5 +21,7 @@ MonoBehaviour:
   IapProductId: com.poolpatrol.weapon.cannon
   IapFallbackPrice: "\u20B960"
   Kind: 2
-  Description: A wide-spread blaster. Fires a fan of pellets at close range for heavy burst damage.
-  ComboBonusDescription: Releases a knockback blast that shoves back every enemy it hits.
+  ReloadStyle: 1
+  StartingMagazineSize: 5
+  Description: Fires a spread of cannon shot toward your tap. Deadly up close.
+  ComboBonusDescription: The higher your streak, the wider the spread, so every blast sweeps more of the pool.

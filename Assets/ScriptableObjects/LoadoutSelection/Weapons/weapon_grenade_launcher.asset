@@ -21,5 +21,7 @@ MonoBehaviour:
   IapProductId: 
   IapFallbackPrice: "\u20B960"
   Kind: 4
-  Description: Lobs a grenade that arcs to the target and blows up everything in the blast. 4 rounds, loaded one at a time.
-  ComboBonusDescription: Chain reaction - the blast pops 2, 3 or 4 bomblets that go off around it.
+  ReloadStyle: 1
+  StartingMagazineSize: 4
+  Description: Tap to lob a cannonball that sinks whatever it lands on. Hold to charge a grenade with a bigger blast.
+  ComboBonusDescription: From a mid streak, each landing pops 2, 3 or 4 smaller bomblets that go off around it a moment later.

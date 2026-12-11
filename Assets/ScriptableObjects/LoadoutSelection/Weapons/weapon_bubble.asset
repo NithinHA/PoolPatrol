@@ -21,5 +21,7 @@ MonoBehaviour:
   IapProductId: 
   IapFallbackPrice: "\u20B930"
   Kind: 1
-  Description: The most basic pistol. 6 ammo per magazine. Complete magazine reload at once.
-  ComboBonusDescription: A circular shockwave damaging nearby enemies within the radius.
+  ReloadStyle: 0
+  StartingMagazineSize: 6
+  Description: Fires one quick bubble shot at the spot you tap.
+  ComboBonusDescription: From a mid streak, every hit bursts into a shockwave that damages enemies around it. The blast grows as the streak climbs.

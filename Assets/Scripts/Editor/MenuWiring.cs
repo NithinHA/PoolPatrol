@@ -107,7 +107,8 @@ namespace PoolPatrol.Editor
             SetRef(levelScreen, "m_BackButton", s2.Find("Container/Title/Btn_Back").GetComponent<Button>());
 
             // ── Loadout screen ───────────────────────────────────────────
-            WireLoadoutScreen(s3);
+            // The tabbed loadout screen (Dec 2026) is maintained by hand in the scene; WireLoadoutScreen
+            // targets the old three-selector layout and would fail on it, so it is no longer run.
 
             // ── Settings popup (component lives on always-active GameFlowUI) ─
             WireSettings(flow, settings, s1);

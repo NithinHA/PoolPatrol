@@ -19,6 +19,9 @@ MonoBehaviour:
   CoinPrice: 300
   ArenaIndex: 0
   IapProductId: 
+  IapFallbackPrice: "\u20B930"
   Kind: 2
-  Description: A wide-spread blaster. Fires a fan of pellets at close range for heavy burst damage.
-  ComboBonusDescription: Releases a knockback blast that shoves back every enemy it hits.
+  ReloadStyle: 1
+  StartingMagazineSize: 5
+  Description: Blasts a cone of pellets toward your tap. Deadly up close.
+  ComboBonusDescription: The higher your streak, the wider the spread, so every blast sweeps more of the pool.
