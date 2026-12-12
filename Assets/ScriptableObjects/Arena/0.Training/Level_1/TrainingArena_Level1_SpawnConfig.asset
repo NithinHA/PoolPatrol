@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0db3e9758da44894bc791ed222c19d6, type: 3}
+  m_Name: TrainingArena_Level1_SpawnConfig
+  m_EditorClassIdentifier: Assembly-CSharp::SpawningLogic.ArenaSpawnConfigSO
+  Sections:
+  - {fileID: 11400000, guid: 0b5e387efc1b5b444bd63585bc56c373, type: 2}
+  - {fileID: 11400000, guid: 7e3edacac5758b248b021f8fcfd9201c, type: 2}
+  - {fileID: 11400000, guid: 26d9180a07c813a4395cf18538bb56c8, type: 2}
+  - {fileID: 11400000, guid: b7a06bbb3dfc99442a72470b4126b345, type: 2}
+  - {fileID: 11400000, guid: 76f9b92f978685949962abe0b6f31734, type: 2}
+  - {fileID: 11400000, guid: db5755cb419977f4ab6a78a6591f4e5a, type: 2}
+  Rewards:
+    GemDropperPrefab: {fileID: 0}
+    TargetGemDropperCount: 12
+    GemMinInterval: 2
+    HeartDropperPrefab: {fileID: 0}
+    MaxHeartDroppers: 4
+    BarelyHurtDelay: 60
+    CriticalDelay: 10
+    PostSpawnCooldown: 45
+  Goddess:
+    VisitCount: 0
+    AvailabilityWindow: 15
+    ScheduleJitter: 0.06
+    MinSecondsBetweenVisits: 60
+    OfferCount: 3
+    RefreshCost: 50
+    RefreshCostIncrement: 25
+    MaxRefreshesPerVisit: 3
+    ReentryGraceSeconds: 3
+  Training:
+    Title: First Splash
+    ForceWeapon: 1
+    Weapon: 1
+    HealthFloor: 1
+    AimAssist: 1
+    AimAssistRadius: 3

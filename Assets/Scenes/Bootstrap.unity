@@ -883,6 +883,7 @@ MonoBehaviour:
   DontDestroyOnLoad: 1
   m_AbilityDatabase: {fileID: 11400000, guid: e63282aec46cd43598a555c4e73d1dd9, type: 2}
   m_Arenas:
+  - {fileID: 11400000, guid: f6eb25cf29504c54e877f53d923ec83b, type: 2}
   - {fileID: 11400000, guid: c06fd6144af5f4d4e9785b0934e95720, type: 2}
   - {fileID: 11400000, guid: f5b04184bdc6f2746ad5c241c318e113, type: 2}
   - {fileID: 11400000, guid: 0bd1049fd65a6a145b8f0735f07f5995, type: 2}

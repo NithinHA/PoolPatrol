@@ -146,6 +146,10 @@ namespace PTL.Framework.Services
                     // Owned as well, so an unlock survives the arena list being reordered or trimmed.
                     return IsOwned(item) || (ServiceLocator.GetProgressionService()?.IsArenaCompleted(item.ArenaIndex) ?? false);
 
+                case UnlockType.LevelReached:
+                    // Owned as well: the Training drill that hands the item over also grants it.
+                    return IsOwned(item) || (ServiceLocator.GetProgressionService()?.IsLevelUnlocked(item.ArenaIndex, item.LevelIndex) ?? false);
+
                 default:    // Coins, IAP
                     return IsOwned(item);
             }

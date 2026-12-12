@@ -24,6 +24,33 @@ namespace SpawningLogic
                  "to reach her (doc §25).")]
         public GoddessEncounters Goddess = new();
 
+        [Tooltip("Guided-training overrides (Training Ground levels). Defaults leave a normal level untouched.")]
+        public TrainingSettings Training = new();
+
+        /// <summary>
+        /// Per-level overrides used by the Training Ground (FTUE). Everything defaults to "off", so
+        /// ordinary levels behave exactly as before.
+        /// </summary>
+        [Serializable]
+        public class TrainingSettings
+        {
+            [Tooltip("Shown on the level's opening banner, e.g. \"First Splash\". Empty = no banner title.")]
+            public string Title;
+
+            [Tooltip("Equip this weapon for the level regardless of the player's loadout.")]
+            public bool ForceWeapon;
+            public Abilities.WeaponKind Weapon = Abilities.WeaponKind.Handgun;
+
+            [Tooltip("Lives never drop below this. 1 = the player can't lose (guided drills); 0 = normal.")]
+            [Min(0)] public int HealthFloor;
+
+            [Tooltip("Bend taps toward the nearest duck so beginner shots land.")]
+            public bool AimAssist;
+
+            [Tooltip("How far (world units) from the tap a duck may be and still be snapped to.")]
+            [Min(0f)] public float AimAssistRadius = 3f;
+        }
+
         /// <summary>
         /// Controls the reward-dropper economy for an arena, decoupled from the combat difficulty
         /// bucket. Gems are budget-driven (a fixed target count distributed across the run, so players

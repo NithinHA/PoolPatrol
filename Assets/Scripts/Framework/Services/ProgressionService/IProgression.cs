@@ -58,5 +58,17 @@ namespace PTL.Framework.Services
         ArenaSpawnConfigSO GetLevelConfig(int arenaIndex, int levelIndex);
         ArenaDefinitionSO GetArenaDefinition(int arenaIndex);
         int ArenaCount { get; }
+
+        /// <summary>Index of the Training Ground (FTUE) arena, or -1 if none is configured.</summary>
+        int TrainingArenaIndex { get; }
+
+        bool IsTrainingArena(int arenaIndex);
+
+        /// <summary>
+        /// True while the Training Ground exists and hasn't been finished. <paramref name="levelIndex"/>
+        /// is the first unfinished training level - where a new (or returning, mid-training) player
+        /// should be sent on launch.
+        /// </summary>
+        bool TryGetPendingTraining(out int levelIndex);
     }
 }

@@ -60,7 +60,18 @@ namespace Loadout
 
         private void ApplyWeapon(WeaponDefinitionSO weapon)
         {
-            if (weapon == null || m_WeaponController == null) return;
+            if (m_WeaponController == null) return;
+
+            // A Training drill can hand the player a specific weapon whatever they have equipped.
+            var training = ServiceLocator.GetProgressionService()?
+                .GetLevelConfig(GameSession.SelectedArenaIndex, GameSession.SelectedLevelIndex)?.Training;
+            if (training != null && training.ForceWeapon)
+            {
+                m_WeaponController.SelectWeaponByKind(training.Weapon);
+                return;
+            }
+
+            if (weapon == null) return;
             m_WeaponController.SelectWeaponByKind(weapon.Kind);
         }
     }

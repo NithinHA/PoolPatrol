@@ -96,13 +96,27 @@ namespace PTL.Framework
 
             void GoToMainMenu() => ServiceLocator.GetGameManager().SwitchState(GameState.MainMenu);
 
+            // FTUE: until the Training Ground is finished, launch straight into its first unfinished
+            // drill instead of the menu. Covers a brand-new player and one who quit mid-training.
+            // The Game scene's LevelManager switches the state machine to InGame itself.
+            string target = Constants.SceneNames.MENU;
+            Action onLoaded = GoToMainMenu;
+            IProgression progression = ServiceLocator.GetProgressionService();
+            if (progression != null && progression.TryGetPendingTraining(out int trainingLevel))
+            {
+                GameSession.SelectedArenaIndex = progression.TrainingArenaIndex;
+                GameSession.SelectedLevelIndex = trainingLevel;
+                target = Constants.SceneNames.GAME;
+                onLoaded = null;
+            }
+
             // Route the first load through the persistent transition canvas (loading bar + splash) if
             // one exists in the Bootstrap scene; otherwise load directly.
             UI.Transition.SceneTransitionController transition = UI.Transition.SceneTransitionController.Instance;
             if (transition != null)
-                transition.LoadWithLoadingScreen(Constants.SceneNames.MENU, GoToMainMenu);
+                transition.LoadWithLoadingScreen(target, onLoaded);
             else
-                ServiceLocator.GetService<ISceneService>().LoadScene(Constants.SceneNames.MENU, GoToMainMenu);
+                ServiceLocator.GetService<ISceneService>().LoadScene(target, onLoaded);
         }
 
     }

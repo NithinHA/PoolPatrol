@@ -156,14 +156,34 @@ namespace Abilities.Goddess
             SpawnGoddess();
         }
 
-        private void SpawnGoddess()
+        /// <summary>
+        /// Surfaces the Goddess right now, outside the progress schedule (Training Ground lesson).
+        /// Uses this level's shop settings but its own availability window. Returns the goddess,
+        /// or null if one is already in the water or no prefab is assigned.
+        /// </summary>
+        public PoolGoddess ForceEncounter(float windowSeconds)
+        {
+            if (_active != null || m_GoddessPrefab == null)
+                return null;
+
+            _settings ??= m_ArenaDirector != null && m_ArenaDirector.Config != null
+                ? m_ArenaDirector.Config.Goddess
+                : m_FallbackSettings;
+
+            SpawnGoddess(windowSeconds);
+            return _active;
+        }
+
+        private void SpawnGoddess() => SpawnGoddess(_settings.AvailabilityWindow);
+
+        private void SpawnGoddess(float windowSeconds)
         {
             Vector3 position = PickSpawnPosition();
 
             _active = Instantiate(m_GoddessPrefab, position, Quaternion.identity, transform);
             _active.OnTouched += OnGoddessTouched;
             _active.OnRetreated += OnGoddessRetreated;
-            _active.Appear(_settings.AvailabilityWindow);
+            _active.Appear(windowSeconds);
 
             OnEncounterStarted?.Invoke(_active);
         }

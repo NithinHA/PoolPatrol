@@ -77,6 +77,21 @@ namespace SpawningLogic
         /// <summary>Raised once the arena's spawn timeline has actually started.</summary>
         public event Action OnArenaBegan;
 
+        /// <summary>
+        /// Plays <see cref="TutorialSectionSO"/> lessons (the Training Ground's FTUE director).
+        /// Assign before the arena reaches its first lesson; without one, lessons are skipped.
+        /// </summary>
+        public ITutorialRunner TutorialRunner { get; set; }
+
+        /// <summary>True while a scripted lesson owns the timeline.</summary>
+        public bool IsInLesson => _inLesson;
+
+        /// <summary>Enemies currently alive (or mid spawn-effect) in the arena.</summary>
+        public int ActiveEnemyCount => _activeEnemies.Count + _pendingSpawns;
+
+        private bool _inLesson;
+        private int _pendingSpawns;
+
         private void OnEnable() => EnemyController.OnAnyEnemyDied += HandleEnemyDied;
         private void OnDisable() => EnemyController.OnAnyEnemyDied -= HandleEnemyDied;
 
@@ -115,10 +130,10 @@ namespace SpawningLogic
             _currentWave = 0;
             foreach (var section in m_Config.Sections)
             {
-                if (section is CooldownSectionSO cooldown)
-                    _totalProgressWeight += Mathf.Max(0.01f, cooldown.ProgressWeight);
-                else if (section is WaveSectionSO)
+                if (section is WaveSectionSO)
                     _totalWaves++;
+                else
+                    _totalProgressWeight += SectionWeight(section);
             }
             _totalProgressWeight = Mathf.Max(_totalProgressWeight, 0.01f); // guard div-by-zero
 
@@ -140,10 +155,10 @@ namespace SpawningLogic
             float weightSoFar = 0f;
             foreach (var section in m_Config.Sections)
             {
-                if (section is CooldownSectionSO cooldown)
-                    weightSoFar += Mathf.Max(0.01f, cooldown.ProgressWeight);
-                else if (section is WaveSectionSO)
+                if (section is WaveSectionSO)
                     positions.Add(weightSoFar / _totalProgressWeight);
+                else
+                    weightSoFar += SectionWeight(section);
             }
 
             m_ProgressBar.BuildMarkers(positions);
@@ -171,6 +186,14 @@ namespace SpawningLogic
                     {
                         int markerIndex = nextMarkerIndex++;
                         yield return RunWaveSection(wave, markerIndex);
+                        break;
+                    }
+                    case TutorialSectionSO lesson:
+                    {
+                        float startProgress = weightSoFar / _totalProgressWeight;
+                        weightSoFar += SectionWeight(lesson);
+                        float endProgress = weightSoFar / _totalProgressWeight;
+                        yield return RunTutorialSection(lesson, startProgress, endProgress);
                         break;
                     }
                     default:
@@ -221,6 +244,49 @@ namespace SpawningLogic
             m_ProgressBar?.SnapTo(endProgress);
         }
 
+        /// <summary>Progress-bar share of a non-wave section. Waves are zero-width checkpoints.</summary>
+        private static float SectionWeight(SpawnSectionSO section)
+        {
+            return section switch
+            {
+                CooldownSectionSO cooldown => Mathf.Max(0.01f, cooldown.ProgressWeight),
+                TutorialSectionSO lesson   => Mathf.Max(0.01f, lesson.ProgressWeight),
+                _                          => 0f,
+            };
+        }
+
+        /// <summary>
+        /// Hands the timeline to the tutorial runner until the lesson ends. The lesson reports its
+        /// own progress, which only ever moves the bar forward.
+        /// </summary>
+        private IEnumerator RunTutorialSection(TutorialSectionSO section, float startProgress, float endProgress)
+        {
+            // The arena can begin from LevelManager.Awake, before the runner has registered itself.
+            yield return null;
+
+            if (TutorialRunner == null)
+            {
+                Debug.LogWarning($"[ArenaDirector] Lesson '{section.LessonId}' skipped: no tutorial runner in the scene.");
+            }
+            else
+            {
+                _inLesson = true;
+                void Report(float t)
+                {
+                    float p = Mathf.Lerp(startProgress, endProgress, Mathf.Clamp01(t));
+                    if (p <= _arenaProgress) return;
+                    _arenaProgress = p;
+                    m_ProgressBar?.SetProgress(p);
+                }
+
+                yield return TutorialRunner.RunLesson(section, Report);
+                _inLesson = false;
+            }
+
+            _arenaProgress = Mathf.Max(_arenaProgress, endProgress);
+            m_ProgressBar?.SetProgress(_arenaProgress);
+        }
+
         private IEnumerator RunWaveSection(WaveSectionSO section, int markerIndex)
         {
             // The bar itself doesn't move for the whole wave - it's already sitting at this marker's
@@ -260,7 +326,7 @@ namespace SpawningLogic
             }
 
             // Gate: don't advance until every enemy in the arena is dead ("wait till the arena is cleared").
-            while (_activeEnemies.Count > 0)
+            while (_activeEnemies.Count > 0 || _pendingSpawns > 0)
                 yield return null;
 
             // Cleared - marker flips to a checkmark; the bar resumes moving on the next cooldown.
@@ -329,6 +395,7 @@ namespace SpawningLogic
                 if (rewards.GemDropperPrefab != null
                     && gemsSpawned < rewards.TargetGemDropperCount
                     && !_inWave
+                    && !_inLesson
                     && Time.time - lastGemTime >= rewards.GemMinInterval)
                 {
                     int dueByNow = Mathf.CeilToInt(rewards.TargetGemDropperCount * _arenaProgress);
@@ -400,14 +467,33 @@ namespace SpawningLogic
             return true;
         }
 
-        private IEnumerator SpawnEnemyWithEffect(EnemyController prefab, Vector3 spawnPosition)
+        /// <summary>
+        /// Spawns <paramref name="prefab"/> at an exact spot (with the usual spawn effect) for a
+        /// scripted lesson. The enemy counts toward wave gates like any other.
+        /// <paramref name="onSpawned"/> receives it once it is in the water.
+        /// </summary>
+        public void SpawnScripted(EnemyController prefab, Vector3 position, Action<EnemyController> onSpawned = null)
         {
+            if (prefab == null)
+            {
+                Debug.LogError("[ArenaDirector] SpawnScripted called with no prefab.");
+                return;
+            }
+            position.z = 0f;
+            StartCoroutine(SpawnEnemyWithEffect(prefab, position, onSpawned));
+        }
+
+        private IEnumerator SpawnEnemyWithEffect(EnemyController prefab, Vector3 spawnPosition, Action<EnemyController> onSpawned = null)
+        {
+            _pendingSpawns++;
             ObjectPoolManager.Instance.SpawnItem(PoolableItemType.EnemySpawnParticles, spawnPosition, Quaternion.identity);
             yield return new WaitForSeconds(m_SpawnEffectDelay);
+            _pendingSpawns--;
 
             var enemy = Instantiate(prefab, spawnPosition, Quaternion.identity);
             enemy.transform.parent = transform;
             _activeEnemies.Add(enemy);
+            onSpawned?.Invoke(enemy);
         }
 
         private void HandleEnemyDied(EnemyController enemy) => _activeEnemies.Remove(enemy);

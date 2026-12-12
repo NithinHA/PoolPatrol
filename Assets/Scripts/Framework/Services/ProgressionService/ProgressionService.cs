@@ -19,7 +19,37 @@ namespace PTL.Framework.Services
 
         public int ArenaCount => _arenas.Count;
 
-        public void Start() { }
+        public int TrainingArenaIndex { get; private set; } = -1;
+
+        public void Start()
+        {
+            TrainingArenaIndex = _arenas.FindIndex(a => a != null && a.IsTraining);
+
+            // Registered before the loadout service, so arena-clear / level-reached unlocks it
+            // restores already see the migrated keys.
+            ProgressSaveMigration.Run(TrainingArenaIndex,
+                TrainingArenaIndex >= 0 ? _arenas[TrainingArenaIndex].LevelCount : 0);
+        }
+
+        public bool IsTrainingArena(int arenaIndex) => arenaIndex >= 0 && arenaIndex == TrainingArenaIndex;
+
+        public bool TryGetPendingTraining(out int levelIndex)
+        {
+            levelIndex = 0;
+            if (TrainingArenaIndex < 0 || IsArenaCompleted(TrainingArenaIndex))
+                return false;
+
+            var arena = _arenas[TrainingArenaIndex];
+            for (int i = 0; i < arena.LevelCount; i++)
+            {
+                if (!IsLevelCompleted(TrainingArenaIndex, i))
+                {
+                    levelIndex = i;
+                    return true;
+                }
+            }
+            return false;
+        }
         public void OnDestroy() { }
 
         public bool IsLevelUnlocked(int arenaIndex, int levelIndex)
@@ -90,7 +120,10 @@ namespace PTL.Framework.Services
 
         public ArenaSpawnConfigSO GetLevelConfig(int arenaIndex, int levelIndex)
         {
-            return _arenas[arenaIndex].Levels[levelIndex];
+            if (arenaIndex < 0 || arenaIndex >= _arenas.Count || _arenas[arenaIndex] == null)
+                return null;
+            var levels = _arenas[arenaIndex].Levels;
+            return levelIndex >= 0 && levelIndex < levels.Count ? levels[levelIndex] : null;
         }
 
         public ArenaDefinitionSO GetArenaDefinition(int arenaIndex)

@@ -72,12 +72,13 @@ public class LevelManager : MonoBehaviour
         ServiceLocator.GetAbilityService()?.SetArenaContext(
             arenaDefinition != null ? arenaDefinition.Arena : Abilities.ArenaFlags.Any);
 
-        if (m_ArenaDirector != null)
-        {
-            var config = ServiceLocator.GetProgressionService()?.GetLevelConfig(_arenaIndex, _levelIndex);
-            if (config != null)
-                m_ArenaDirector.Configure(config);
-        }
+        var levelConfig = ServiceLocator.GetProgressionService()?.GetLevelConfig(_arenaIndex, _levelIndex);
+
+        // Guided Training drills can't be lost: lives bottom out instead of ending the run.
+        m_PlayerController.PlayerHealth.HealthFloor = levelConfig != null ? levelConfig.Training.HealthFloor : 0;
+
+        if (m_ArenaDirector != null && levelConfig != null)
+            m_ArenaDirector.Configure(levelConfig);
     }
 
     private void Start()

@@ -45,6 +45,10 @@ namespace UI.Menu
                     m_Price.ShowInfo(ArenaName(item.ArenaIndex));
                     break;
 
+                case UnlockType.LevelReached:
+                    m_Price.ShowInfo($"{ArenaName(item.ArenaIndex)} {item.LevelIndex + 1}");
+                    break;
+
                 default:    // BundleOnly items are only listed once owned, so this is just a safe default.
                     m_Price.ShowInfo("In a bundle");
                     break;

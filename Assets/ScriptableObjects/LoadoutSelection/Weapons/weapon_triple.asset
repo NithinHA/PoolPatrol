@@ -17,7 +17,8 @@ MonoBehaviour:
   Icon: {fileID: 21300000, guid: 1e6cbc452460cac4c9d69601f7706002, type: 3}
   Unlock: 2
   CoinPrice: 300
-  ArenaIndex: 0
+  ArenaIndex: 1
+  LevelIndex: 0
   IapProductId: 
   IapFallbackPrice: "\u20B930"
   Kind: 2

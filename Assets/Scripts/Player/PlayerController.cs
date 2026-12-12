@@ -37,6 +37,12 @@ namespace Player
         public float HoldThreshold = 0.15f;
 
         /// <summary>
+        /// Optional shot helper (Training Ground). When set, the release point is bent toward a
+        /// target before the shot fires, so the bullet and the recoil both follow the assisted aim.
+        /// </summary>
+        public IAimAssist AimAssist { get; set; }
+
+        /// <summary>
         /// Whether the press that raised the latest <see cref="OnFireReleaseEvent"/> was a
         /// tap-and-hold (held past <see cref="HoldThreshold"/>) rather than a quick tap. Valid
         /// inside release listeners.
@@ -127,6 +133,12 @@ namespace Player
 
                     if (Pointer.current.press.wasReleasedThisFrame)
                     {
+                        if (AimAssist != null)
+                        {
+                            worldPos = AimAssist.Adjust(transform.position, worldPos);
+                            fireDir = ((Vector2)worldPos - (Vector2)transform.position).normalized;
+                        }
+
                         LastReleaseWasHold = _isHolding;
                         _isPointerDown = false;
                         _isHolding = false;

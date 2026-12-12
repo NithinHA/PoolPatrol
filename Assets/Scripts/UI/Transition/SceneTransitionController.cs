@@ -20,6 +20,12 @@ namespace UI.Transition
         [SerializeField] private ScreenTransitionEffect m_Water;
         [SerializeField] private LoadingScreenUI m_Loading;
 
+        /// <summary>
+        /// True while a transition hides the screen (cover, load, reveal). Gameplay that must be
+        /// seen - e.g. the Training Ground's opening lines - waits for this to clear.
+        /// </summary>
+        public bool IsTransitioning { get; private set; }
+
         protected override void Awake()
         {
             DontDestroyOnLoad = true;
@@ -33,6 +39,7 @@ namespace UI.Transition
         /// <summary>Water-splash cover (from <paramref name="origin"/>) → load with bar → recede.</summary>
         public void TransitionToScene(string sceneName, Vector2 origin, Action onLoaded = null)
         {
+            IsTransitioning = true;
             if (m_Water != null)
                 m_Water.Cover(origin, () => LoadRoutine(sceneName, revealAfter: true, onLoaded));
             else
@@ -42,6 +49,7 @@ namespace UI.Transition
         /// <summary>Plain loading screen (no water wipe) — used for the initial Bootstrap → Menu load.</summary>
         public void LoadWithLoadingScreen(string sceneName, Action onLoaded = null)
         {
+            IsTransitioning = true;
             LoadRoutine(sceneName, revealAfter: false, onLoaded);
         }
 
@@ -76,7 +84,8 @@ namespace UI.Transition
                 {
                     if (m_Loading != null) m_Loading.Hide();
                     onLoaded?.Invoke();
-                    if (revealAfter && m_Water != null) m_Water.Reveal();
+                    if (revealAfter && m_Water != null) m_Water.Reveal(() => IsTransitioning = false);
+                    else IsTransitioning = false;
                 });
         }
     }

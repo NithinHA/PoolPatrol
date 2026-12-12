@@ -19,6 +19,13 @@ namespace Loadout
 
         /// <summary>Only obtainable through an item bundle. Not listed on its own in the Shop.</summary>
         BundleOnly,
+
+        /// <summary>
+        /// Unlocked once the player reaches a specific level (<see cref="LoadoutItemSO.ArenaIndex"/>,
+        /// <see cref="LoadoutItemSO.LevelIndex"/>), e.g. the Shotgun handed over in Training drill 2.
+        /// Appended last so existing assets keep their serialized values.
+        /// </summary>
+        LevelReached,
     }
 
     /// <summary>
@@ -43,8 +50,11 @@ namespace Loadout
         [Tooltip("Coins: one-time price. Starting tiers ~300 / 800 / 1500+.")]
         [Min(0)] public int CoinPrice = 300;
 
-        [Tooltip("ArenaClear: 0-based index of the arena whose completion unlocks this item.")]
+        [Tooltip("ArenaClear / LevelReached: 0-based index of the arena whose completion (or level) unlocks this item.")]
         [Min(0)] public int ArenaIndex;
+
+        [Tooltip("LevelReached: 0-based level within ArenaIndex. The item unlocks as soon as that level is unlocked.")]
+        [Min(0)] public int LevelIndex;
 
         [Tooltip("IAP: store product id that grants this item.")]
         public string IapProductId;

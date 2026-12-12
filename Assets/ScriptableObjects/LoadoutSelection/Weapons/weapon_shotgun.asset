@@ -15,9 +15,10 @@ MonoBehaviour:
   Id: weapon_shotgun
   DisplayName: Shotgun
   Icon: {fileID: 794710520, guid: 0ec5a592e71fe524e8f03f84275efd9a, type: 3}
-  Unlock: 0
+  Unlock: 5
   CoinPrice: 300
   ArenaIndex: 0
+  LevelIndex: 1
   IapProductId: 
   IapFallbackPrice: "\u20B930"
   Kind: 2

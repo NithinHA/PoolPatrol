@@ -34,6 +34,13 @@ namespace Player
 
         public bool IsInvulnerable => ImmunityRemaining > 0f;
 
+        /// <summary>
+        /// Lives never drop below this. Guided Training drills set it to 1 so a beginner can't fail
+        /// while learning; 0 (the default) means normal, losable play. Hits still land (shake,
+        /// <see cref="OnDamaged"/>, immunity), they just stop costing lives at the floor.
+        /// </summary>
+        public int HealthFloor { get; set; }
+
         private void Awake()
         {
             CurrentHealth = MaxHealth;
@@ -62,7 +69,7 @@ namespace Player
             if (IsInvulnerable)
                 return;
 
-            if (CurrentHealth > 0)
+            if (CurrentHealth > Mathf.Max(0, HealthFloor))
                 CurrentHealth--;
 
             OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
@@ -74,6 +81,26 @@ namespace Player
                 KillPlayer();
             else
                 GrantDamageImmunity(DamageCooldown);
+        }
+
+        /// <summary>
+        /// Sets lives directly (clamped to 1..MaxHealth) and plays the hurt feedback when it drops.
+        /// Used by the Training Ground to stage "you're hurt, grab a heart".
+        /// </summary>
+        public void SetHealth(int value)
+        {
+            int newHealth = Mathf.Clamp(value, 1, MaxHealth);
+            if (newHealth == CurrentHealth)
+                return;
+
+            bool hurt = newHealth < CurrentHealth;
+            CurrentHealth = newHealth;
+            OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
+            if (hurt)
+            {
+                OnDamaged?.Invoke();
+                CameraShaker.Instance?.Shake(m_DamageShake);
+            }
         }
 
         /// <summary>

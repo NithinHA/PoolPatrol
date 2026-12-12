@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0db3e9758da44894bc791ed222c19d6, type: 3}
+  m_Name: TrainingArena_Level4_SpawnConfig
+  m_EditorClassIdentifier: Assembly-CSharp::SpawningLogic.ArenaSpawnConfigSO
+  Sections:
+  - {fileID: 11400000, guid: 5ff988ba8024b0441af6912d4a9aede6, type: 2}
+  - {fileID: 11400000, guid: 521a2dd53ccacc6408cc5ef09306e6fe, type: 2}
+  - {fileID: 11400000, guid: dc7c72018e8230e4985f126429ffc6b5, type: 2}
+  - {fileID: 11400000, guid: a5349042f519895478702369eb72c47a, type: 2}
+  - {fileID: 11400000, guid: 030dc6201fda6ac489c48a4493e67c78, type: 2}
+  - {fileID: 11400000, guid: 21f1fc805c122bb4d8690e93c2f579c5, type: 2}
+  Rewards:
+    GemDropperPrefab: {fileID: 8526437909133313751, guid: 4beb6780aeca84308a4e5b5af136090b, type: 3}
+    TargetGemDropperCount: 3
+    GemMinInterval: 4
+    HeartDropperPrefab: {fileID: 5011922556510066043, guid: e8cb5f6e70da84d21b9b4ba5a29c4e61, type: 3}
+    MaxHeartDroppers: 2
+    BarelyHurtDelay: 20
+    CriticalDelay: 6
+    PostSpawnCooldown: 15
+  Goddess:
+    VisitCount: 1
+    AvailabilityWindow: 15
+    ScheduleJitter: 0.05
+    MinSecondsBetweenVisits: 0
+    OfferCount: 3
+    RefreshCost: 50
+    RefreshCostIncrement: 25
+    MaxRefreshesPerVisit: 3
+    ReentryGraceSeconds: 3
+  Training:
+    Title: No Hand-Holding
+    ForceWeapon: 0
+    Weapon: 1
+    HealthFloor: 0
+    AimAssist: 0
+    AimAssistRadius: 3
