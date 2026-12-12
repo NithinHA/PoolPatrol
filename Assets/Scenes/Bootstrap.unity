@@ -890,6 +890,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 09aa0a7f5eb9d364d9665041d503d85f, type: 2}
   m_LoadoutCatalog: {fileID: 11400000, guid: 6043ff83ff255524fa7b5aaa256d71d4, type: 2}
   m_ShopCatalog: {fileID: 11400000, guid: b0158d152381ed544b8f1e8edc6308b4, type: 2}
+  m_RewardPopupPrefab: {fileID: 6830210664153205287, guid: bf1a9f1ef26c19a419a30e4765d4caa6, type: 3}
 --- !u!4 &2004694566
 Transform:
   m_ObjectHideFlags: 0

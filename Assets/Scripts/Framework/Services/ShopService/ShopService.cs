@@ -24,6 +24,8 @@ namespace PTL.Framework.Services
             public string FallbackPrice;
             public int Coins;
             public IReadOnlyList<LoadoutItemSO> Items;
+            public Sprite Icon;
+            public bool IsBundle;
         }
 
         private const string KeyLedgerPrefix = "Shop_Txn_";
@@ -118,7 +120,7 @@ namespace PTL.Framework.Services
             {
                 case PurchaseResult.Success:
                 case PurchaseResult.AlreadyUnlocked:
-                    Resolve(new ShopResult(ShopOutcome.Success, displayName));
+                    Resolve(new ShopResult(displayName, new[] { item }, 0, item.Icon, isBundle: false));
                     break;
 
                 case PurchaseResult.InsufficientCoins:
@@ -199,7 +201,7 @@ namespace PTL.Framework.Services
             }
 
             _gateway.Confirm(transaction);
-            Resolve(new ShopResult(ShopOutcome.Success, entry.DisplayName));
+            Resolve(new ShopResult(entry.DisplayName, entry.Items, entry.Coins, entry.Icon, entry.IsBundle));
         }
 
         /// <summary>Only ever reports one-time purchases, and granting those twice is harmless.</summary>
@@ -290,7 +292,7 @@ namespace PTL.Framework.Services
                     AddProduct(pack.ProductId, new ProductEntry
                     {
                         DisplayName = pack.DisplayName, Consumable = pack.IsConsumable,
-                        FallbackPrice = pack.FallbackPrice, Coins = pack.Coins,
+                        FallbackPrice = pack.FallbackPrice, Coins = pack.Coins, Icon = pack.Icon,
                     });
 
             foreach (ItemBundleSO bundle in _catalog.Bundles)
@@ -298,7 +300,8 @@ namespace PTL.Framework.Services
                     AddProduct(bundle.ProductId, new ProductEntry
                     {
                         DisplayName = bundle.DisplayName, Consumable = bundle.IsConsumable,
-                        FallbackPrice = bundle.FallbackPrice, Items = bundle.Items,
+                        FallbackPrice = bundle.FallbackPrice, Items = bundle.Items, Icon = bundle.Icon,
+                        IsBundle = true,
                     });
 
             if (_loadoutCatalog == null) return;
@@ -315,7 +318,7 @@ namespace PTL.Framework.Services
                     AddProduct(item.IapProductId, new ProductEntry
                     {
                         DisplayName = item.DisplayName, Consumable = false,
-                        FallbackPrice = item.IapFallbackPrice, Items = new LoadoutItemSO[] { item },
+                        FallbackPrice = item.IapFallbackPrice, Items = new LoadoutItemSO[] { item }, Icon = item.Icon,
                     });
         }
 

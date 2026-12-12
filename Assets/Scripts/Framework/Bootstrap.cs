@@ -26,10 +26,14 @@ namespace PTL.Framework
         [Tooltip("Coin packs and item bundles sold on the main-menu Shop's Bundles tab.")]
         [SerializeField] private Monetization.ShopCatalogSO m_ShopCatalog;
 
+        [Header("UI")]
+        [Tooltip("The reward screen (unlocks, purchases). Instantiated on first use and kept across scenes.")]
+        [SerializeField] private UI.Reward.RewardPopup m_RewardPopupPrefab;
+
         protected override void Awake()
         {
             base.Awake();
-            InitializeAllServices(m_Arenas, m_LoadoutCatalog, m_ShopCatalog, () => StartCoroutine(OnInitialized()));
+            InitializeAllServices(m_Arenas, m_LoadoutCatalog, m_ShopCatalog, m_RewardPopupPrefab, () => StartCoroutine(OnInitialized()));
             ConfigureServices();
         }
 
@@ -58,7 +62,7 @@ namespace PTL.Framework
         /// Initialize all the persistent core game services here-
         /// </summary>
         private static void InitializeAllServices(List<ArenaDefinitionSO> arenas, Loadout.LoadoutCatalogSO loadoutCatalog,
-            Monetization.ShopCatalogSO shopCatalog, Action onComplete = null)
+            Monetization.ShopCatalogSO shopCatalog, UI.Reward.RewardPopup rewardPopupPrefab, Action onComplete = null)
         {
             Dictionary<Type, IService> map = new Dictionary<Type, IService>()
             {
@@ -74,6 +78,7 @@ namespace PTL.Framework
                 { typeof(IRunStatsService), new RunStatsService() },
                 { typeof(ILoadoutService), new LoadoutService(loadoutCatalog) },
                 { typeof(IShopService), new ShopService(shopCatalog, loadoutCatalog, StoreGatewayFactory.Create(), new AcceptAllReceiptValidator()) },
+                { typeof(IRewardService), new RewardService(rewardPopupPrefab) },
             };
 
             foreach (KeyValuePair<Type, IService> item in map)

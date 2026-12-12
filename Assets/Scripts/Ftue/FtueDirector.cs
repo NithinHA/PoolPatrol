@@ -12,6 +12,7 @@ using PTL.Framework.Services;
 using SpawningLogic;
 using UI.HUD;
 using UI.Shop;
+using UI.Reward;
 using UI.Transition;
 using UnityEngine;
 using UnityEngine.UI;
@@ -181,6 +182,7 @@ namespace Ftue
         }
 
         private bool _suppressed;
+        private bool _showingReward;
 
         private void OnDestroy()
         {
@@ -294,6 +296,47 @@ namespace Ftue
                 yield break;
             float duration = m_Overlay.PlayBanner(title, subtitle, icon, hold);
             yield return new WaitForSecondsRealtime(duration);
+        }
+
+        /// <summary>
+        /// Celebrates a grant on the game-wide reward screen (the same one arena clears and Shop
+        /// purchases use) and returns once the player taps it away. The game stays frozen meanwhile
+        /// and the coach steps aside, since the reward screen brings its own dim. Falls back to the
+        /// overlay's timed banner if the reward service is missing.
+        /// </summary>
+        public IEnumerator ShowReward(RewardRequest request)
+        {
+            if (_skipping || request == null || request.Entries.Count == 0)
+                yield break;
+
+            IRewardService rewards = ServiceLocator.GetRewardService();
+            if (rewards == null)
+            {
+                RewardEntry entry = request.Entries[0];
+                yield return Banner(request.Title, request.Subtitle, entry.Icon, hold: 1.4f);
+                yield break;
+            }
+
+            bool wasPaused = _paused;
+            HoldPause();
+            if (m_Overlay != null)
+            {
+                m_Overlay.HideCoach();
+                m_Overlay.HideGesture();
+                m_Overlay.HideObjective();
+                m_Overlay.ClearFocus();
+                m_Overlay.Dim(0f);
+                m_Overlay.SetBlocking(false);
+            }
+
+            _showingReward = true;
+            rewards.Show(request);
+            while (rewards.IsBusy && !_skipping)
+                yield return null;
+            _showingReward = false;
+
+            if (!wasPaused)
+                ReleasePause();
         }
 
         /// <summary>
@@ -645,6 +688,12 @@ namespace Ftue
 
             // Lessons run as coroutines on this component; this ends them wherever they are.
             StopAllCoroutines();
+            if (_showingReward)
+            {
+                // Skip or death mid-celebration: the item is already granted, just clear the screen.
+                _showingReward = false;
+                ServiceLocator.GetRewardService()?.Clear();
+            }
             m_Overlay?.HideAll();
             m_Overlay?.SetSkipVisible(false);
             ReleasePause();

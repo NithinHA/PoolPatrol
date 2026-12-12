@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Economy;
+using Loadout;
 using Player;
 using PTL.Framework;
 using PTL.Framework.Services;
@@ -192,12 +194,16 @@ public class LevelManager : MonoBehaviour
         LevelMilestones milestones = default;
         bool newBestScore = false;
 
+        List<LoadoutItemSO> newUnlocks = null;
         IProgression progression = ServiceLocator.GetProgressionService();
         if (won && progression != null)
         {
+            // Diff the loadout around the win so the post-game screen can celebrate what it unlocked.
+            LoadoutUnlockTracker unlocks = LoadoutUnlockTracker.Snapshot();
             LevelWinResult result = progression.RecordLevelWin(_arenaIndex, _levelIndex, score, streak);
             milestones   = new LevelMilestones(result.FirstClear, result.ArenaCompleted);
             newBestScore = result.NewBestScore;
+            newUnlocks   = unlocks?.NewlyUnlocked();
         }
 
         RunPayout payout = default;
@@ -208,7 +214,7 @@ public class LevelManager : MonoBehaviour
 
         ServiceLocator.GetEconomyService()?.Grant(CurrencyType.Coins, payout.Total);
 
-        return new RunSummary(won, score, streak, payout, pouchCoins, newBestScore);
+        return new RunSummary(won, score, streak, payout, pouchCoins, newBestScore, newUnlocks);
     }
 
     /// <summary>

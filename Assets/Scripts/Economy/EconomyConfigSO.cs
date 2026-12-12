@@ -123,10 +123,14 @@ namespace Economy
 
         public readonly bool NewBestScore;
 
+        /// <summary>Loadout items this win unlocked (arena clear, level reached). Empty on a loss.</summary>
+        public readonly System.Collections.Generic.IReadOnlyList<Loadout.LoadoutItemSO> NewUnlocks;
+
         /// <summary>All coins this run earned: the payout plus pouch pickups.</summary>
         public int CoinsEarned => Payout.Total + PouchCoins;
 
-        public RunSummary(bool won, int score, int highestStreak, RunPayout payout, int pouchCoins, bool newBestScore)
+        public RunSummary(bool won, int score, int highestStreak, RunPayout payout, int pouchCoins, bool newBestScore,
+            System.Collections.Generic.IReadOnlyList<Loadout.LoadoutItemSO> newUnlocks = null)
         {
             Won           = won;
             Score         = score;
@@ -134,6 +138,7 @@ namespace Economy
             Payout        = payout;
             PouchCoins    = pouchCoins;
             NewBestScore  = newBestScore;
+            NewUnlocks    = newUnlocks ?? System.Array.Empty<Loadout.LoadoutItemSO>();
         }
     }
 }

@@ -27,11 +27,39 @@ namespace PTL.Framework.Services
         /// <summary>Coins the player was short by, for <see cref="ShopOutcome.InsufficientCoins"/>.</summary>
         public readonly int Shortfall;
 
+        /// <summary>On success: the loadout items the purchase granted (one item, or a bundle's items).</summary>
+        public readonly IReadOnlyList<LoadoutItemSO> Items;
+
+        /// <summary>On success: the coins the purchase granted (coin packs).</summary>
+        public readonly int Coins;
+
+        /// <summary>The offer's own art (coin pack, bundle), for when there are no item icons to show.</summary>
+        public readonly UnityEngine.Sprite Icon;
+
+        /// <summary>True when the purchase was a multi-item bundle, so the UI can name it.</summary>
+        public readonly bool IsBundle;
+
         public ShopResult(ShopOutcome outcome, string displayName, int shortfall = 0)
         {
             Outcome = outcome;
             DisplayName = displayName;
             Shortfall = shortfall;
+            Items = Array.Empty<LoadoutItemSO>();
+            Coins = 0;
+            Icon = null;
+            IsBundle = false;
+        }
+
+        /// <summary>A successful purchase and what it granted.</summary>
+        public ShopResult(string displayName, IReadOnlyList<LoadoutItemSO> items, int coins, UnityEngine.Sprite icon, bool isBundle)
+        {
+            Outcome = ShopOutcome.Success;
+            DisplayName = displayName;
+            Shortfall = 0;
+            Items = items ?? Array.Empty<LoadoutItemSO>();
+            Coins = coins;
+            Icon = icon;
+            IsBundle = isBundle;
         }
     }
 

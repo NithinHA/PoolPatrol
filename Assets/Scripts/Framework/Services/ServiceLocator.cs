@@ -118,6 +118,11 @@ namespace PTL.Framework
             return HasService(typeof(ISettingsService)) ? GetService<ISettingsService>() : null;
         }
 
+        public static IRewardService GetRewardService()
+        {
+            return HasService(typeof(IRewardService)) ? GetService<IRewardService>() : null;
+        }
+
 #endregion
     }
 }

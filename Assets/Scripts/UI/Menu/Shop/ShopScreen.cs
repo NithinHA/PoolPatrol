@@ -3,6 +3,7 @@ using DG.Tweening;
 using PTL.Framework;
 using PTL.Framework.Services;
 using TMPro;
+using UI.Reward;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -133,7 +134,7 @@ namespace UI.Menu
             switch (result.Outcome)
             {
                 case ShopOutcome.Success:
-                    ShowStatus($"{result.DisplayName} added!");
+                    ShowPurchased(result);
                     break;
 
                 case ShopOutcome.InsufficientCoins:
@@ -155,6 +156,24 @@ namespace UI.Menu
 
                 // Cancelled: the player chose that, nothing to say.
             }
+        }
+
+        /// <summary>Celebrates a purchase on the reward screen; falls back to the status line without one.</summary>
+        private void ShowPurchased(ShopResult result)
+        {
+            IRewardService rewards = ServiceLocator.GetRewardService();
+            RewardRequest request = null;
+
+            if (result.Items != null && result.Items.Count > 0)
+                request = RewardRequest.ForItems(result.Items, RewardKind.Purchased,
+                    groupName: result.IsBundle && result.Items.Count > 1 ? result.DisplayName : null);
+            else if (result.Coins > 0)
+                request = RewardRequest.ForCoins(result.Coins, result.Icon, RewardKind.Purchased);
+
+            if (rewards != null && request != null)
+                rewards.Show(request);
+            else
+                ShowStatus($"{result.DisplayName} added!");
         }
 
         private void Restore()

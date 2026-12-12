@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using Enemy;
+using UI.Reward;
 using UnityEngine;
 
 namespace Ftue
@@ -16,8 +17,8 @@ namespace Ftue
             yield return f.Say("Welcome back, rookie! Ducks love to huddle together. Time to break up the party.");
 
             f.GrantItem(f.ShotgunItem);
-            yield return f.Banner("SHOTGUN UNLOCKED!", "Now in your loadout",
-                f.ShotgunItem != null ? f.ShotgunItem.Icon : null, hold: 1.4f);
+            if (f.ShotgunItem != null)
+                yield return f.ShowReward(RewardRequest.ForItem(f.ShotgunItem, RewardKind.Unlocked));
 
             FtueTarget weaponHud = f.HudWeapon != null ? FtueTarget.Ui(f.HudWeapon, 10f, circle: true) : default;
             yield return f.Say($"The {K("Shotgun")} blasts a wide {K("cone")} of water. Every duck inside it gets soaked - " +

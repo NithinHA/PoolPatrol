@@ -35,6 +35,10 @@ namespace UI.PostGame
         [Header("Count-up")]
         [SerializeField] private float m_CountDuration = 0.8f;
 
+        [Header("Unlocks")]
+        [Tooltip("Unscaled seconds after the panel opens before the reward screen shows what this win unlocked.")]
+        [SerializeField] private float m_UnlockDelay = 0.5f;
+
         private Sequence _countSequence;
 
         // Set for a won training drill: what the primary (Retry) button does instead of retrying.
@@ -71,6 +75,41 @@ namespace UI.PostGame
 
             m_Root.SetActive(true);
             CountUp(summary);
+
+            if (won)
+                ShowUnlocks(summary);
+        }
+
+        /// <summary>
+        /// Celebrates the loadout items this win unlocked on the reward screen, over this panel. It
+        /// blocks the buttons until dismissed, so the player sees the unlock before moving on.
+        /// </summary>
+        private void ShowUnlocks(RunSummary summary)
+        {
+            if (summary.NewUnlocks == null || summary.NewUnlocks.Count == 0)
+                return;
+            IRewardService rewards = ServiceLocator.GetRewardService();
+            if (rewards == null)
+                return;
+
+            string subtitle = UI.Reward.RewardRequest.DefaultSubtitle;
+            IProgression progression = ServiceLocator.GetProgressionService();
+            foreach (Loadout.LoadoutItemSO item in summary.NewUnlocks)
+            {
+                if (item.Unlock != Loadout.UnlockType.ArenaClear || progression == null
+                    || item.ArenaIndex < 0 || item.ArenaIndex >= progression.ArenaCount)
+                    continue;
+                // Description holds the player-facing name ("Shallow End"); ArenaName is the asset's id.
+                SpawningLogic.ArenaDefinitionSO arena = progression.GetArenaDefinition(item.ArenaIndex);
+                string arenaName = !string.IsNullOrEmpty(arena.Description) ? arena.Description : arena.ArenaName;
+                if (!string.IsNullOrEmpty(arenaName))
+                    subtitle = $"{arenaName} cleared! {subtitle}";
+                break;
+            }
+
+            var request = UI.Reward.RewardRequest.ForItems(summary.NewUnlocks, UI.Reward.RewardKind.Unlocked, subtitle);
+            request.Delay = m_UnlockDelay;
+            rewards.Show(request);
         }
 
         /// <summary>Rolls score and coins up from zero. Unscaled, since the run has just ended.</summary>
