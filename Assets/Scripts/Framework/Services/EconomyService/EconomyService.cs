@@ -86,6 +86,24 @@ namespace PTL.Framework.Services
             return true;
         }
 
+        public void SetBalance(CurrencyType type, int value)
+        {
+            if (!_accounts.TryGetValue(type, out Account account))
+            {
+                Debug.LogError($"[EconomyService] SetBalance for unregistered currency: {type}");
+                return;
+            }
+
+            value = Mathf.Max(0, value);
+            int delta = value - account.Balance;
+            if (delta == 0)
+                return;
+
+            account.Balance = value;
+            Persist(account);
+            OnBalanceChanged?.Invoke(type, account.Balance, delta);
+        }
+
         public void BeginRun()
         {
             foreach (KeyValuePair<CurrencyType, Account> pair in _accounts)

@@ -89,6 +89,9 @@ namespace PTL.Framework.Services
         /// <summary>Supplies the ability pool. Called once during setup.</summary>
         void SetDatabase(AbilityDatabase database);
 
+        /// <summary>Every ability the Goddess can offer (null until <see cref="SetDatabase"/>).</summary>
+        AbilityDatabase Database { get; }
+
         /// <summary>Supplies live lives/max-lives for <see cref="RunRequirement"/> checks.</summary>
         void SetRunStateProvider(IRunStateProvider provider);
 

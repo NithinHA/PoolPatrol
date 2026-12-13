@@ -46,6 +46,9 @@ namespace Weapon
 
     public class WeaponMagazine
     {
+        /// <summary>Debug: shots never consume ammo (cooldowns still apply). Set by the debug panel.</summary>
+        public static bool DebugInfiniteAmmo;
+
         public int CurrentAmmo { get; private set; }
         public int MagazineSize { get; private set; }
         public bool IsReloading { get; private set; }
@@ -221,7 +224,8 @@ namespace Weapon
             }
 
             // Shoot successful
-            CurrentAmmo--;
+            if (!DebugInfiniteAmmo)
+                CurrentAmmo--;
             _cooldownTimer   = 0f;
             CooldownProgress = (_cooldownDuration <= 0f) ? 1f : 0f;
 

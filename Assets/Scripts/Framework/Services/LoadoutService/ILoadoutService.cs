@@ -62,5 +62,11 @@ namespace PTL.Framework.Services
         /// Fires <see cref="OnLoadoutChanged"/>.
         /// </summary>
         void GrantOwnership(LoadoutItemSO item);
+
+        /// <summary>
+        /// Debug/QA: forgets that <paramref name="item"/> was owned (it may still be unlocked by its
+        /// arena / level rule). Reselects an unlocked item if it was equipped. Fires <see cref="OnLoadoutChanged"/>.
+        /// </summary>
+        void RevokeOwnership(LoadoutItemSO item);
     }
 }

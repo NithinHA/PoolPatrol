@@ -92,6 +92,70 @@ namespace SpawningLogic
         private bool _inLesson;
         private int _pendingSpawns;
 
+#region Debug hooks (driven by the in-game debug panel)
+
+        /// <summary>When false, cooldowns and waves stop spawning combat enemies (rewards are separate).</summary>
+        public bool SpawningEnabled { get; set; } = true;
+
+        /// <summary>When false, the reward director stops spawning gem / heart droppers.</summary>
+        public bool RewardSpawningEnabled { get; set; } = true;
+
+        /// <summary>Index into <see cref="ArenaSpawnConfigSO.Sections"/> of the section running now, -1 before start.</summary>
+        public int CurrentSectionIndex { get; private set; } = -1;
+
+        /// <summary>True while a cooldown section is advancing the bar (the only time progress can be nudged).</summary>
+        public bool IsInCooldown => _inCooldown;
+
+        private bool _inCooldown;
+        private bool _skipSection;
+        private bool _skipAll;
+        private float _progressNudge;
+
+        /// <summary>Ends the current cooldown or wave now (a wave's living enemies are killed). Not for lessons.</summary>
+        public bool DebugSkipSection()
+        {
+            if (!_arenaRunning || _inLesson) return false;
+            _skipSection = true;
+            return true;
+        }
+
+        /// <summary>Skips every remaining section so the arena completes (a win). Not while a lesson runs.</summary>
+        public bool DebugCompleteArena()
+        {
+            if (!_arenaRunning || _inLesson) return false;
+            _skipAll = true;
+            return true;
+        }
+
+        /// <summary>Pushes the bar forward by <paramref name="fraction"/> of its length, within the current cooldown.</summary>
+        public bool DebugAdvanceProgress(float fraction)
+        {
+            if (!_arenaRunning || !_inCooldown || fraction <= 0f) return false;
+            _progressNudge += fraction;
+            return true;
+        }
+
+        /// <summary>Spawns one <paramref name="prefab"/> at a clear random spot, with the spawn effect.</summary>
+        public bool DebugSpawn(EnemyController prefab) => prefab != null && TrySpawnPrefab(prefab);
+
+        /// <summary>Kills every living enemy (normal deaths, so drops and wave gates behave as usual).</summary>
+        public void DebugKillAllEnemies()
+        {
+            foreach (var enemy in _activeEnemies.ToArray())
+                if (enemy != null && !enemy.IsDead)
+                    enemy.Die(default);
+        }
+
+        private bool ConsumeSkip()
+        {
+            if (_skipAll) return true;
+            if (!_skipSection) return false;
+            _skipSection = false;
+            return true;
+        }
+
+#endregion
+
         private void OnEnable() => EnemyController.OnAnyEnemyDied += HandleEnemyDied;
         private void OnDisable() => EnemyController.OnAnyEnemyDied -= HandleEnemyDied;
 
@@ -170,8 +234,18 @@ namespace SpawningLogic
             float weightSoFar = 0f;
             int nextMarkerIndex = 0;
 
-            foreach (var section in m_Config.Sections)
+            for (int sectionIndex = 0; sectionIndex < m_Config.Sections.Count; sectionIndex++)
             {
+                var section = m_Config.Sections[sectionIndex];
+                CurrentSectionIndex = sectionIndex;
+
+                // Debug "complete arena": lessons can't be interrupted, but later ones are skipped.
+                if (_skipAll && section is TutorialSectionSO skippedLesson)
+                {
+                    weightSoFar += SectionWeight(skippedLesson);
+                    continue;
+                }
+
                 switch (section)
                 {
                     case CooldownSectionSO cooldown:
@@ -212,18 +286,34 @@ namespace SpawningLogic
         {
             float elapsed = 0f;
             float spawnTimer = section.NextSpawnInterval();
+            _inCooldown = true;
+            _progressNudge = 0f;
 
             while (elapsed < section.Duration)
             {
                 yield return null;
 
+                if (ConsumeSkip())
+                    break;
+
                 elapsed += Time.deltaTime;
+                if (_progressNudge > 0f)
+                {
+                    // Convert the bar-fraction nudge into this section's seconds.
+                    float span = endProgress - startProgress;
+                    if (span > 0f)
+                        elapsed += _progressNudge / span * section.Duration;
+                    _progressNudge = 0f;
+                }
                 float normalizedTime = Mathf.Clamp01(elapsed / section.Duration);
                 _arenaProgress = Mathf.Lerp(startProgress, endProgress, normalizedTime);
                 m_ProgressBar?.SnapTo(_arenaProgress);
 
                 // Feed-forward: difficulty pressure ramps along the section's curve.
                 float pressure = section.PressureAt(normalizedTime);
+
+                if (!SpawningEnabled)
+                    continue;
 
                 // Feedback: hold spawns while the arena is already at/over its threat target for this
                 // pressure, or at the hard concurrency cap. As the player kills enemies, current threat
@@ -241,6 +331,9 @@ namespace SpawningLogic
                 }
             }
 
+            _inCooldown = false;
+            _progressNudge = 0f;
+            _arenaProgress = endProgress;
             m_ProgressBar?.SnapTo(endProgress);
         }
 
@@ -298,10 +391,16 @@ namespace SpawningLogic
 
             int spawned = 0;
             float spawnTimer = 0f;
+            bool skipped = false;
 
             while (spawned < section.EnemyCount)
             {
                 yield return null;
+
+                if (ConsumeSkip()) { skipped = true; break; }
+
+                if (!SpawningEnabled)
+                    continue;
 
                 if (_activeEnemies.Count >= section.MaxConcurrentEnemies)
                     continue;
@@ -326,8 +425,14 @@ namespace SpawningLogic
             }
 
             // Gate: don't advance until every enemy in the arena is dead ("wait till the arena is cleared").
-            while (_activeEnemies.Count > 0 || _pendingSpawns > 0)
+            while (!skipped && (_activeEnemies.Count > 0 || _pendingSpawns > 0))
+            {
                 yield return null;
+                if (ConsumeSkip()) skipped = true;
+            }
+
+            if (skipped)
+                DebugKillAllEnemies();
 
             // Cleared - marker flips to a checkmark; the bar resumes moving on the next cooldown.
             _inWave = false;
@@ -389,6 +494,9 @@ namespace SpawningLogic
             while (_arenaRunning)
             {
                 yield return null;
+
+                if (!RewardSpawningEnabled)
+                    continue;
 
                 // Gems: budget-driven. Spawn only during cooldowns (not mid-wave), and only as many as
                 // the arena's progress has "unlocked" so far, so the target count is spread across the run.

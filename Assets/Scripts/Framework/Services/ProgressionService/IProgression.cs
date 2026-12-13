@@ -46,6 +46,15 @@ namespace PTL.Framework.Services
         void CompleteLevel(int arenaIndex, int levelIndex);
 
         /// <summary>
+        /// Debug/QA: marks a level completed or not without touching its best score / streak.
+        /// Never use for gameplay - wins go through <see cref="RecordLevelWin"/>.
+        /// </summary>
+        void SetLevelCompleted(int arenaIndex, int levelIndex, bool completed);
+
+        /// <summary>Debug/QA: erases a level's saved record (completion, best score, best streak).</summary>
+        void ResetLevelProgress(int arenaIndex, int levelIndex);
+
+        /// <summary>
         /// Records a win: marks the level completed and keeps the best score / streak. Returns which
         /// one-time milestones (first clear, arena completion) this win reached.
         /// </summary>

@@ -181,6 +181,20 @@ namespace PTL.Framework.Services
             Changed();
         }
 
+        public void RevokeOwnership(LoadoutItemSO item)
+        {
+            if (item == null || string.IsNullOrEmpty(item.Id))
+                return;
+
+            PlayerPrefs.DeleteKey(KeyOwnedPrefix + item.Id);
+
+            // Restore() falls back to the first unlocked item if the saved one is no longer equippable.
+            _characters.Restore();
+            _floaties.Restore();
+            _weapons.Restore();
+            Changed();
+        }
+
         private static bool IsOwned(LoadoutItemSO item)
             => !string.IsNullOrEmpty(item.Id) && PlayerPrefs.GetInt(KeyOwnedPrefix + item.Id, 0) == 1;
 

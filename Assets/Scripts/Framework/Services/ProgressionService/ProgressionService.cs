@@ -66,6 +66,25 @@ namespace PTL.Framework.Services
             PlayerPrefs.Save();
         }
 
+        public void SetLevelCompleted(int arenaIndex, int levelIndex, bool completed)
+        {
+            string key = ProgressKey(arenaIndex, levelIndex);
+            if (completed)
+                PlayerPrefs.SetInt(key, 1);
+            else
+                PlayerPrefs.DeleteKey(key);
+            PlayerPrefs.Save();
+        }
+
+        public void ResetLevelProgress(int arenaIndex, int levelIndex)
+        {
+            string key = ProgressKey(arenaIndex, levelIndex);
+            PlayerPrefs.DeleteKey(key);
+            PlayerPrefs.DeleteKey(key + BEST_SCORE_SUFFIX);
+            PlayerPrefs.DeleteKey(key + BEST_STREAK_SUFFIX);
+            PlayerPrefs.Save();
+        }
+
         public LevelWinResult RecordLevelWin(int arenaIndex, int levelIndex, int score, int streak)
         {
             // Read the "before" state first: both milestones are one-time, and completion flags never

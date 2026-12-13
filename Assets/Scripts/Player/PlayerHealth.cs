@@ -50,6 +50,9 @@ namespace Player
         /// </summary>
         public int HealthFloor { get; set; }
 
+        /// <summary>Debug god mode: every hit is ignored outright (no life lost, no feedback).</summary>
+        public bool GodMode { get; set; }
+
         private void Awake()
         {
             CurrentHealth = MaxHealth;
@@ -84,7 +87,7 @@ namespace Player
         /// </summary>
         public void TakeDamage(Vector2? source)
         {
-            if (IsInvulnerable)
+            if (IsInvulnerable || GodMode)
                 return;
 
             LastHitSource = source;

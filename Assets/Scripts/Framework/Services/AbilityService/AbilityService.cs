@@ -61,6 +61,8 @@ namespace PTL.Framework.Services
 
         public void SetDatabase(AbilityDatabase database) => _database = database;
 
+        public AbilityDatabase Database => _database;
+
         public void SetRunStateProvider(IRunStateProvider provider) => _runState = provider;
 
         public void SetContext(WeaponKind weapon, ArenaFlags arena)

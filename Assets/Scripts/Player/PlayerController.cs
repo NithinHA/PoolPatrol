@@ -91,7 +91,7 @@ namespace Player
             // A timescale freeze stops physics and every deltaTime-driven system, but Update still
             // runs - so input has to be gated explicitly or the player could shoot from inside the
             // Goddess shop. Any half-finished press is dropped so releasing over the UI cannot fire.
-            if (_pause != null && _pause.IsPaused)
+            if ((_pause != null && _pause.IsPaused) || DebugInputGate.IsBlocking)
             {
                 _isPointerDown = false;
                 _isHolding = false;

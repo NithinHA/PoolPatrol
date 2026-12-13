@@ -26,6 +26,12 @@ namespace PTL.Framework.Services
         bool TrySpend(CurrencyType type, int amount);
 
         /// <summary>
+        /// Overwrites a balance outright (clamped to &gt;= 0), skipping award conditions. Debug/QA
+        /// tooling only - gameplay grants and spends go through <see cref="Grant"/> / <see cref="TrySpend"/>.
+        /// </summary>
+        void SetBalance(CurrencyType type, int value);
+
+        /// <summary>
         /// Starts a fresh run: zeroes every exhaustible currency so it cannot carry
         /// into the next run. Persistent currencies are untouched. Call at level start.
         /// </summary>

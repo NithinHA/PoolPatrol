@@ -167,6 +167,9 @@ public class LevelManager : MonoBehaviour
         m_PostGameUI?.Show(won: true, summary);
     }
 
+    /// <summary>Debug/QA: ends the run as a loss right now.</summary>
+    public void ForceGameOver() => OnGameOver();
+
     private void OnGameOver()
     {
         if (_levelEnded) return;
