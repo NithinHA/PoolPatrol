@@ -4,6 +4,7 @@ using Pooling;
 using PTL.Framework;
 using PTL.Framework.Services;
 using UnityEngine;
+using Utils;
 using Weapon;
 
 namespace Economy
@@ -40,6 +41,20 @@ namespace Economy
         [SerializeField] private ComboStyleSO m_ComboStyle;
         [SerializeField] private PoolableItemType m_LevelUpPopupType = PoolableItemType.ComboLevelUpPopup;
 
+        [Header("Multi-kill freeze")]
+        [Tooltip("Kills one shot needs before it can freeze the frame.")]
+        [Min(2)] [SerializeField] private int m_FreezeMinKills = 2;
+        [Tooltip("Score of the shot: below x there is no freeze; at y and above it is the longest.")]
+        [SerializeField] private Vector2 m_FreezeScoreRange = new(60f, 250f);
+        [Tooltip("Real-time seconds frozen at the min / max of the score range.")]
+        [SerializeField] private Vector2 m_FreezeDurationRange = new(0.07f, 0.18f);
+        [Tooltip("Time scale while frozen. 0 = full stop.")]
+        [Range(0f, 1f)] [SerializeField] private float m_FreezeTimeScale = 0.03f;
+        [Tooltip("Real-time delay before the freeze, so the death bursts are visible when time stops.")]
+        [Min(0f)] [SerializeField] private float m_FreezeDelay = 0.04f;
+        [Tooltip("Minimum real seconds between freezes from different kill batches, so it never stutters.")]
+        [Min(0f)] [SerializeField] private float m_FreezeCooldown = 0.6f;
+
         /// <summary>One in-flight shot and the kills it has collected since its last scoring.</summary>
         private class ShotGroup
         {
@@ -52,12 +67,14 @@ namespace Economy
             public Vector3 PositionSum;
             public float LastKillTime;
             public bool Resolved;
+            public bool Froze;
         }
 
         private readonly List<ShotGroup> _groups = new();
         private IRunStatsService _runStats;
         private PlayerCombo _combo;
         private ComboLevelUpPopup _lastPopup;
+        private float _nextFreezeTime;
 
         private void Awake()
         {
@@ -170,6 +187,33 @@ namespace Economy
             group.KillCount++;
             group.PositionSum += kill.Position;
             group.LastKillTime = Time.time;
+            TryFreeze(group);
+        }
+
+        /// <summary>
+        /// Freezes the frame as soon as a shot's kills are worth it, at impact rather than when the
+        /// group is scored (up to <see cref="EconomyConfigSO.ResolutionWindow"/> later). Further
+        /// kills in the same batch lengthen a freeze that is still running.
+        /// </summary>
+        private void TryFreeze(ShotGroup group)
+        {
+            if (group.KillCount < m_FreezeMinKills || _runStats == null || !_runStats.IsRunActive)
+                return;
+
+            int score = m_Config.ComputeHitScore(group.BaseValueSum, group.StreakAtFire, group.KillCount);
+            if (score < m_FreezeScoreRange.x)
+                return;
+
+            bool extending = group.Froze && HitStop.IsActive;
+            if (!extending && (group.Froze || Time.unscaledTime < _nextFreezeTime))
+                return;
+
+            float weight = Mathf.InverseLerp(m_FreezeScoreRange.x, m_FreezeScoreRange.y, score);
+            float duration = Mathf.Lerp(m_FreezeDurationRange.x, m_FreezeDurationRange.y, weight);
+            HitStop.Request(duration, m_FreezeTimeScale, m_FreezeDelay);
+
+            group.Froze = true;
+            _nextFreezeTime = Time.unscaledTime + m_FreezeCooldown;
         }
 
         /// <summary>Scores everything the group collected since its last scoring, then empties it.</summary>
@@ -185,6 +229,7 @@ namespace Economy
             group.BaseValueSum = 0;
             group.KillCount = 0;
             group.PositionSum = Vector3.zero;
+            group.Froze = false;
 
             Award(hitScore, position, KillTint());
         }

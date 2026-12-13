@@ -3,8 +3,6 @@ using CartoonFX;
 using DG.Tweening;
 using Enemy.Death;
 using Player.Floatie;
-using PTL.Framework;
-using PTL.Framework.Services;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -128,7 +126,6 @@ namespace Player
 
         private PlayerController _player;
         private PlayerHealth _health;
-        private IPauseService _pause;
 
         // Sprite tint (flash + blink) — base colours are captured when an effect starts and
         // restored when it ends, so other code's colours survive.
@@ -136,9 +133,6 @@ namespace Player
         private readonly List<Color> _tintedBase = new();
         private bool _tintActive;
         private float _flashTimer;
-
-        // Hit-stop
-        private float _hitStopTimer;
 
         // Screen pulse
         private Volume _volume;
@@ -174,7 +168,6 @@ namespace Player
 
         private void Start()
         {
-            _pause = ServiceLocator.GetPauseService();
 
             if (m_Floatie == null)
                 m_Floatie = FindFirstObjectByType<FloatieController>();
@@ -206,13 +199,7 @@ namespace Player
 
         private void OnDisable()
         {
-            // Never leave the game frozen or the sprites tinted.
-            if (_hitStopTimer > 0f)
-            {
-                _hitStopTimer = 0f;
-                if (_pause != null) _pause.GameplayTimeScale = 1f;
-            }
-
+            // Never leave the sprites tinted.
             RestoreTint();
             SetScreenWeight(0f);
             if (_bubble != null) _bubble.gameObject.SetActive(false);
@@ -238,7 +225,6 @@ namespace Player
         {
             float dt = Time.unscaledDeltaTime;
 
-            TickHitStop(dt);
             TickScreen(dt);
         }
 
@@ -263,11 +249,7 @@ namespace Player
             away = away.sqrMagnitude > 0.0001f ? away.normalized : Random.insideUnitCircle.normalized;
 
             // Hit-stop first, so every other effect lands on the frozen frame.
-            if (m_HitStopDuration > 0f && _pause != null)
-            {
-                _pause.GameplayTimeScale = m_HitStopTimeScale;
-                _hitStopTimer = m_HitStopDuration;
-            }
+            HitStop.Request(m_HitStopDuration, m_HitStopTimeScale);
 
             CameraShaker.Instance?.Shake(m_Shake);
 
@@ -297,16 +279,6 @@ namespace Player
             BeginTint();
 
             _screenTimer = m_ScreenEffectDuration;
-        }
-
-        private void TickHitStop(float dt)
-        {
-            if (_hitStopTimer <= 0f)
-                return;
-
-            _hitStopTimer -= dt;
-            if (_hitStopTimer <= 0f && _pause != null)
-                _pause.GameplayTimeScale = 1f;
         }
 
         private void PunchCharacter(Vector2 away)
