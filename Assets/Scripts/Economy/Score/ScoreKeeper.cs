@@ -35,6 +35,11 @@ namespace Economy
 
         [SerializeField] private PoolableItemType m_BubbleType = PoolableItemType.ScoreBubble;
 
+        [Header("Combo cues")]
+        [Tooltip("Level colours for kill bubbles and the level-up callout. Empty = untinted bubbles, no callout.")]
+        [SerializeField] private ComboStyleSO m_ComboStyle;
+        [SerializeField] private PoolableItemType m_LevelUpPopupType = PoolableItemType.ComboLevelUpPopup;
+
         /// <summary>One in-flight shot and the kills it has collected since its last scoring.</summary>
         private class ShotGroup
         {
@@ -52,6 +57,7 @@ namespace Economy
         private readonly List<ShotGroup> _groups = new();
         private IRunStatsService _runStats;
         private PlayerCombo _combo;
+        private ComboLevelUpPopup _lastPopup;
 
         private void Awake()
         {
@@ -87,7 +93,10 @@ namespace Economy
 
             _combo = m_PlayerController != null ? m_PlayerController.PlayerCombo : null;
             if (_combo != null)
+            {
                 _combo.OnComboLevelChanged += OnComboChanged;
+                _combo.OnComboLevelUp += OnComboLevelUp;
+            }
 
             CollectableBase.OnAnyCollected += OnAnyCollected;
         }
@@ -97,7 +106,10 @@ namespace Economy
             if (m_WeaponController != null)
                 m_WeaponController.OnShotFired -= OnShotFired;
             if (_combo != null)
+            {
                 _combo.OnComboLevelChanged -= OnComboChanged;
+                _combo.OnComboLevelUp -= OnComboLevelUp;
+            }
 
             CollectableBase.OnAnyCollected -= OnAnyCollected;
 
@@ -174,7 +186,16 @@ namespace Economy
             group.KillCount = 0;
             group.PositionSum = Vector3.zero;
 
-            Award(hitScore, position);
+            Award(hitScore, position, KillTint());
+        }
+
+        /// <summary>Kills at Mid combo and above take the level colour; Low keeps the score-tier colour.</summary>
+        private Color? KillTint()
+        {
+            if (m_ComboStyle == null || _combo == null)
+                return null;
+            PlayerCombo.ComboLevel level = _combo.CurrentComboLevel;
+            return level > PlayerCombo.ComboLevel.Low ? m_ComboStyle.Get(level).Color : null;
         }
 
         /// <summary>Breaks the closure references; the weapon also clears the attack once it resolves.</summary>
@@ -205,7 +226,24 @@ namespace Economy
             _runStats?.ReportStreak(_combo.CurrentCombo);
         }
 
-        private void Award(int amount, Vector3 worldPosition)
+        private void OnComboLevelUp(PlayerCombo.ComboLevel level, Vector2 hitPosition)
+        {
+            if (m_ComboStyle == null || _runStats == null || !_runStats.IsRunActive)
+                return;
+
+            // Levels can climb faster than a callout lasts (multi-hit shots); the newest one replaces the last.
+            if (_lastPopup != null && _lastPopup.gameObject.activeSelf)
+                _lastPopup.ReturnToPool();
+            _lastPopup = null;
+
+            if (ObjectPoolManager.Instance?.SpawnItem(m_LevelUpPopupType, hitPosition, Quaternion.identity) is ComboLevelUpPopup popup)
+            {
+                popup.Show(level, m_ComboStyle);
+                _lastPopup = popup;
+            }
+        }
+
+        private void Award(int amount, Vector3 worldPosition, Color? tint = null)
         {
             if (amount <= 0 || _runStats == null || !_runStats.IsRunActive)
                 return;
@@ -213,7 +251,7 @@ namespace Economy
             _runStats.AddScore(amount);
 
             if (ObjectPoolManager.Instance?.SpawnItem(m_BubbleType, worldPosition, Quaternion.identity) is ScoreBubble bubble)
-                bubble.Show(amount);
+                bubble.Show(amount, tint);
         }
     }
 }

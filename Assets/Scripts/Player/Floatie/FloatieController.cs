@@ -27,6 +27,19 @@ namespace Player.Floatie
         [Tooltip("How quickly spin decays each second (0 = snap stop, 1 = no decay). ~0.04 gives a few-second spin.")]
         [SerializeField] private float m_AngularDrag = 0.04f;
 
+        [Header("Hit Reaction")]
+        [Tooltip("Squash/stretch strength when the player is hurt (fire wiggle is 1).")]
+        [SerializeField] private float m_HitWiggleIntensity = 1.6f;
+        [Tooltip("Degrees the floatie tips over, away from the hit, before rocking back.")]
+        [SerializeField] private float m_HitTiltAngle = 28f;
+        [Tooltip("Seconds the tilt takes to rock back to level.")]
+        [SerializeField] private float m_HitTiltDuration = 0.5f;
+        [Tooltip("Spin kick on a hit, as a fraction of Spin Impulse.")]
+        [SerializeField] private float m_HitSpinScale = 1.5f;
+
+        /// <summary>Root of the floatie's visuals (body + reflection).</summary>
+        public Transform Visual => m_GfxParent;
+
         // Follow state
         private Vector2 _followVelocity;
 
@@ -37,6 +50,9 @@ namespace Player.Floatie
         // Spin (rotation) state - driven in LateUpdate, independent of sequences
         private float _angularVelocity;  // degrees/sec, signed ('+' = CCW, '-' = CW)
         private float _currentRotationZ; // accumulated angle, never resets
+
+        // Hit tilt state - on GfxParent, so it stacks with the spin on Gfx/Reflection
+        private Tween _tiltTween;
 
 #region Unity callbacks
 
@@ -57,8 +73,11 @@ namespace Player.Floatie
 
         private void OnDestroy()
         {
-            if (m_Player != null) m_Player.OnFireReleaseEvent -= OnFireInput;
-            m_Player.ImpulseMover.OnBounce -= OnPlayerBounce;
+            _wiggleSequence?.Kill();
+            _tiltTween?.Kill();
+            if (m_Player == null) return;
+            m_Player.OnFireReleaseEvent -= OnFireInput;
+            if (m_Player.ImpulseMover != null) m_Player.ImpulseMover.OnBounce -= OnPlayerBounce;
         }
 
         private void LateUpdate()
@@ -130,6 +149,28 @@ namespace Player.Floatie
             _wiggleSequence.Join(m_GfxParent.DOScale(stretchedScaleParent, halfDuration * 0.4f).SetEase(Ease.OutQuad));
             _wiggleSequence.Append(m_GfxParent.DOScale(_originalGfxParentScale, m_WiggleDuration * 0.6f).SetEase(Ease.OutElastic));
             _wiggleSequence.SetAutoKill(true);
+        }
+
+        /// <summary>
+        /// Knocked-about reaction when the player is hurt: a hard squash along the hit, the floatie
+        /// tipping away from the impact and rocking back level, plus a spin kick.
+        /// <paramref name="awayFromHit"/> points from the hit source towards the player.
+        /// </summary>
+        public void PlayHitReaction(Vector2 awayFromHit)
+        {
+            if (awayFromHit.sqrMagnitude < 0.0001f)
+                awayFromHit = Random.insideUnitCircle.normalized;
+
+            Wiggle(m_HitWiggleIntensity, awayFromHit);
+
+            // Tip the top away from the hit: a hit from the left pushes the floatie over to the right (CW).
+            float tiltSign = awayFromHit.x >= 0f ? -1f : 1f;
+            _tiltTween?.Kill();
+            m_GfxParent.localRotation = Quaternion.Euler(0f, 0f, m_HitTiltAngle * tiltSign);
+            _tiltTween = m_GfxParent.DOLocalRotate(Vector3.zero, m_HitTiltDuration)
+                .SetEase(Ease.OutElastic, 1.2f, 0.35f);
+
+            _angularVelocity += m_SpinImpulse * m_HitSpinScale * tiltSign;
         }
 
 #region Event listeners

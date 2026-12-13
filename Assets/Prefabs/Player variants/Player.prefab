@@ -13566,6 +13566,7 @@ GameObject:
   - component: {fileID: 9088755020692702791}
   - component: {fileID: 1565795608125620264}
   - component: {fileID: 1010101010101010201}
+  - component: {fileID: 8085616090795737060}
   m_Layer: 3
   m_Name: Player
   m_TagString: Player
@@ -13702,7 +13703,6 @@ MonoBehaviour:
   MaxHealth: 5
   CurrentHealth: 5
   DamageCooldown: 1
-  m_DamageShake: 3
 --- !u!114 &9088755020692702791
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13751,6 +13751,81 @@ MonoBehaviour:
   m_Force: 18
   m_SpawnEffect: 1
   m_Effect: 3
+--- !u!114 &8085616090795737060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5279379673753254852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b19dc2213e5560a469bf4c5065bf1319, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Player.PlayerDamageFeedback
+  m_Floatie: {fileID: 0}
+  m_CharacterVisual: {fileID: 8000520372730441484}
+  m_FlashRoots:
+  - {fileID: 8000520372730441484}
+  - {fileID: 1579527376344162507}
+  m_FlashFloatie: 1
+  m_SortingReference: {fileID: 5427973635153637271}
+  m_Shake: 3
+  m_HitEffects:
+  - Prefab: {fileID: 5887320977074541286, guid: a936b0c63c2bbce4aadd26ca0b94baa1, type: 3}
+    Anchor: 0
+    Offset: {x: 0, y: 0}
+    Scale: 0.6
+    Tint: {r: 1, g: 0.2, b: 0.28, a: 1}
+  - Prefab: {fileID: 2870828720673672393, guid: b0868b91c2d9cbb46946d1bc7f5816fe, type: 3}
+    Anchor: 0
+    Offset: {x: 0, y: 0}
+    Scale: 0.6
+    Tint: {r: 1, g: 0.2, b: 0.28, a: 1}
+  - Prefab: {fileID: 6949394519093429122, guid: 2af4008b2cdfd944c877e41b1c077a0b, type: 3}
+    Anchor: 0
+    Offset: {x: 0, y: 0}
+    Scale: 0.8
+    Tint: {r: 1, g: 0.2, b: 0.28, a: 1}
+  - Prefab: {fileID: 4720735618361399540, guid: 4e59724987c230b449905de8a3478d82, type: 3}
+    Anchor: 1
+    Offset: {x: 0, y: 0.8}
+    Scale: 0.45
+    Tint: {r: 1, g: 0.2, b: 0.28, a: 1}
+  m_Knockback: 0.75
+  m_CharacterPunch: 0.3
+  m_CharacterPunchDuration: 0.35
+  m_HitStopDuration: 0.08
+  m_HitStopTimeScale: 0.02
+  m_FlashColor: {r: 1, g: 0.22, b: 0.22, a: 1}
+  m_FlashDuration: 0.25
+  m_ScreenEffect: 1
+  m_VignetteColor: {r: 0.75, g: 0.02, b: 0.08, a: 1}
+  m_VignetteIntensity: 0.42
+  m_ChromaticIntensity: 0.6
+  m_ScreenEffectDuration: 0.5
+  m_VolumePriority: 50
+  m_BlinkFrequency: 8
+  m_WarningBlinkFrequency: 16
+  m_WarningTime: 0.6
+  m_BlinkMinAlpha: 0.35
+  m_BubbleRing: {fileID: -2798200671622331317, guid: 39e49b48f71dc6f4cb1113edcb0f708d, type: 3}
+  m_BubbleRingRegion:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 0.3335
+    height: 1
+  m_BubbleFill: {fileID: 0}
+  m_BubbleColor: {r: 1, g: 1, b: 1, a: 0.85}
+  m_BubbleFillAlpha: 0.18
+  m_BubbleDiameter: 3
+  m_BubblePulse: 0.05
+  m_BubblePulseSpeed: 4
+  m_BubbleAppearDuration: 0.25
+  m_BubblePopDuration: 0.18
+  m_BubblePopEffect: {fileID: 6949394519093429122, guid: 2af4008b2cdfd944c877e41b1c077a0b, type: 3}
+  m_BubblePopEffectScale: 0.6
 --- !u!1 &5978413141224973853
 GameObject:
   m_ObjectHideFlags: 0

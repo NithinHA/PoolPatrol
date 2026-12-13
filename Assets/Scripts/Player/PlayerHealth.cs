@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using Utils;
 
 namespace Player
 {
@@ -9,9 +8,6 @@ namespace Player
         public int MaxHealth = 5;
         public int CurrentHealth = 5;
         public float DamageCooldown = 1f;
-
-        [Header("Effects")]
-        [SerializeField] private ShakeIntensity m_DamageShake = ShakeIntensity.Medium;
 
         public bool IsPlayerAlive => CurrentHealth > 0;
 
@@ -33,6 +29,19 @@ namespace Player
         public float ImmunityRemaining { get; private set; }
 
         public bool IsInvulnerable => ImmunityRemaining > 0f;
+
+        /// <summary>
+        /// Length of the immunity window currently running (the value it was last granted with).
+        /// With <see cref="ImmunityRemaining"/> it gives visuals a 0..1 progress.
+        /// </summary>
+        public float ImmunityDuration { get; private set; }
+
+        /// <summary>
+        /// World position of whatever dealt the latest hit, or null when the hit had no source
+        /// (e.g. <see cref="SetHealth"/>). Valid inside <see cref="OnDamaged"/> listeners; used by
+        /// <c>PlayerDamageFeedback</c> to aim the impact burst and knockback.
+        /// </summary>
+        public Vector2? LastHitSource { get; private set; }
 
         /// <summary>
         /// Lives never drop below this. Guided Training drills set it to 1 so a beginner can't fail
@@ -61,21 +70,30 @@ namespace Player
         public void GrantDamageImmunity(float seconds)
         {
             if (seconds > ImmunityRemaining)
+            {
                 ImmunityRemaining = seconds;
+                ImmunityDuration = seconds;
+            }
         }
 
-        public void TakeDamage()
+        public void TakeDamage() => TakeDamage(null);
+
+        /// <summary>
+        /// Lands a hit unless the player is immune. <paramref name="source"/> is the world position
+        /// of what hit the player (the contact point, ideally) and only steers the feedback.
+        /// </summary>
+        public void TakeDamage(Vector2? source)
         {
             if (IsInvulnerable)
                 return;
+
+            LastHitSource = source;
 
             if (CurrentHealth > Mathf.Max(0, HealthFloor))
                 CurrentHealth--;
 
             OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
             OnDamaged?.Invoke();
-
-            CameraShaker.Instance?.Shake(m_DamageShake);
 
             if (!IsPlayerAlive)
                 KillPlayer();
@@ -98,8 +116,8 @@ namespace Player
             OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
             if (hurt)
             {
+                LastHitSource = null;
                 OnDamaged?.Invoke();
-                CameraShaker.Instance?.Shake(m_DamageShake);
             }
         }
 
@@ -138,6 +156,7 @@ namespace Player
         private void KillPlayer()
         {
             ImmunityRemaining = 0f;
+            ImmunityDuration = 0f;
             Debug.Log("=> Player dieded!");
         }
     }

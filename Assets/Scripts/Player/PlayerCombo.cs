@@ -38,14 +38,33 @@ namespace Player
         /// <summary>Current "Faster Combo" level (0 = not owned), set by the run-modifier binder.</summary>
         public int FasterComboLevel { get; private set; }
 
-        public ComboLevel CurrentComboLevel
+        public ComboLevel CurrentComboLevel => LevelFor(CurrentCombo);
+
+        /// <summary>The level a streak of <paramref name="combo"/> hits sits at, under the active thresholds.</summary>
+        public ComboLevel LevelFor(int combo)
+        {
+            if (combo <= Threshold(0)) return ComboLevel.Low;
+            if (combo <= Threshold(1)) return ComboLevel.Mid;
+            if (combo <= Threshold(2)) return ComboLevel.High;
+            return ComboLevel.Max;
+        }
+
+        /// <summary>
+        /// How far the streak is through its current level, 0..1 (1 = the next hit levels up).
+        /// Always 1 at <see cref="ComboLevel.Max"/>.
+        /// </summary>
+        public float LevelProgress01
         {
             get
             {
-                if (CurrentCombo <= Threshold(0)) return ComboLevel.Low;
-                if (CurrentCombo <= Threshold(1)) return ComboLevel.Mid;
-                if (CurrentCombo <= Threshold(2)) return ComboLevel.High;
-                return ComboLevel.Max;
+                ComboLevel level = CurrentComboLevel;
+                if (level == ComboLevel.Max)
+                    return 1f;
+
+                int index = (int)level;
+                int floor = index == 0 ? 0 : Threshold(index - 1);
+                int ceiling = Mathf.Max(floor + 1, Threshold(index));
+                return Mathf.Clamp01((CurrentCombo - floor) / (float)(ceiling - floor));
             }
         }
 
@@ -87,17 +106,31 @@ namespace Player
         public Action<ComboLevel> OnComboLevelChanged;
         public Action<int> OnComboFailed;
 
+        /// <summary>A hit raised the level. Carries the new level and the hit point (world).</summary>
+        public Action<ComboLevel, Vector2> OnComboLevelUp;
 
+        /// <summary>
+        /// A miss ended a streak of at least one hit. Carries the level the streak had reached and
+        /// its length. Raised before the reset, so <see cref="CurrentCombo"/> still holds the streak.
+        /// </summary>
+        public Action<ComboLevel, int> OnComboBroken;
 
-        public void AddCombo(Vector2 vector2)
+        public void AddCombo(Vector2 hitPosition)
         {
+            ComboLevel before = CurrentComboLevel;
             CurrentCombo++;
-            OnComboLevelChanged?.Invoke(CurrentComboLevel);
+            ComboLevel after = CurrentComboLevel;
+
+            if (after > before)
+                OnComboLevelUp?.Invoke(after, hitPosition);
+            OnComboLevelChanged?.Invoke(after);
         }
 
         public void BreakCombo()
         {
             OnComboFailed?.Invoke(CurrentCombo);
+            if (CurrentCombo > 0)
+                OnComboBroken?.Invoke(CurrentComboLevel, CurrentCombo);
             CurrentCombo = 0;
             OnComboLevelChanged?.Invoke(ComboLevel.Low);
         }

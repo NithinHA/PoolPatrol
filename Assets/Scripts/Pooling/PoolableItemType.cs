@@ -16,5 +16,6 @@ namespace Pooling
         DroppedCoinPouch,
         ScoreBubble,
         EnemyDeathParticles,
+        ComboLevelUpPopup,
     }
 }

@@ -20,9 +20,20 @@ namespace PTL.Framework.Services
     {
         private readonly HashSet<object> _sources = new();
 
-        private float _scaleBeforePause = 1f;
+        private float _gameplayTimeScale = 1f;
 
         public bool IsPaused => _sources.Count > 0;
+
+        public float GameplayTimeScale
+        {
+            get => _gameplayTimeScale;
+            set
+            {
+                _gameplayTimeScale = Mathf.Max(0f, value);
+                if (!IsPaused)
+                    Time.timeScale = _gameplayTimeScale;
+            }
+        }
 
         public event Action<bool> OnPauseChanged;
 
@@ -34,6 +45,7 @@ namespace PTL.Framework.Services
         {
             OnPauseChanged = null;
             ClearAll();
+            GameplayTimeScale = 1f;
         }
 
 #endregion
@@ -50,7 +62,6 @@ namespace PTL.Framework.Services
             if (!_sources.Add(source) || wasPaused)
                 return;
 
-            _scaleBeforePause = Time.timeScale > 0f ? Time.timeScale : 1f;
             Time.timeScale = 0f;
             OnPauseChanged?.Invoke(true);
         }
@@ -60,7 +71,7 @@ namespace PTL.Framework.Services
             if (source == null || !_sources.Remove(source) || IsPaused)
                 return;
 
-            Time.timeScale = _scaleBeforePause;
+            Time.timeScale = _gameplayTimeScale;
             OnPauseChanged?.Invoke(false);
         }
 
@@ -70,7 +81,7 @@ namespace PTL.Framework.Services
                 return;
 
             _sources.Clear();
-            Time.timeScale = _scaleBeforePause;
+            Time.timeScale = _gameplayTimeScale;
             OnPauseChanged?.Invoke(false);
         }
     }

@@ -16,6 +16,14 @@ namespace PTL.Framework.Services
         /// <summary>True while at least one source holds a pause.</summary>
         bool IsPaused { get; }
 
+        /// <summary>
+        /// Time scale the game runs at while nothing holds a pause (1 = normal speed). Effects use
+        /// it for short slow-downs such as the hit-stop when the player is hurt, without counting
+        /// as a pause: <see cref="IsPaused"/> stays false and input keeps working. A pause still
+        /// wins (timescale 0) and resumes back to this value.
+        /// </summary>
+        float GameplayTimeScale { get; set; }
+
         /// <summary>Raised whenever the paused state flips. Arg: the new <see cref="IsPaused"/>.</summary>
         event Action<bool> OnPauseChanged;
 

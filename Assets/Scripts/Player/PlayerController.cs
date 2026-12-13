@@ -158,7 +158,10 @@ namespace Player
         {
             if (other.gameObject.CompareTag(Constants.GameConstants.TAG_Enemy))
             {
-                PlayerHealth.TakeDamage();
+                Vector2 source = other.contactCount > 0
+                    ? other.GetContact(0).point
+                    : (Vector2)other.transform.position;
+                PlayerHealth.TakeDamage(source);
             }
         }
 
