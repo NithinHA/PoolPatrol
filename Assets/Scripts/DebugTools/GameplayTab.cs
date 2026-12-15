@@ -1,5 +1,6 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Collections.Generic;
+using Abilities.Goddess;
 using Enemy;
 using PTL.Framework;
 using PTL.Framework.Services;
@@ -11,6 +12,9 @@ namespace DebugTools
     public class GameplayTab : DebugTab
     {
         public override string Title => "Gameplay";
+
+        // Long enough that she is effectively there until touched.
+        private const float GODDESS_WINDOW_SECONDS = 600f;
 
         private readonly List<EnemyController> _spawnables = new();
         private ArenaSpawnConfigSO _spawnablesFor;
@@ -26,6 +30,7 @@ namespace DebugTools
             }
 
             DrawRun(ui, director);
+            DrawGoddess(ui, director);
             DrawLives(ui);
             DrawEnemies(ui, director);
         }
@@ -119,6 +124,33 @@ namespace DebugTools
             {
                 ui.Notify("No LevelManager in scene.");
             }
+        }
+
+        private static void DrawGoddess(DebugPanel ui, ArenaDirector director)
+        {
+            GoddessEncounterDirector encounters = DebugContext.Goddess;
+            if (encounters == null)
+                return;
+
+            ui.Header("Pool Goddess");
+            bool present = encounters.ActiveGoddess != null;
+            if (ui.Button(present ? "Goddess is already in the pool" : "Spawn Pool Goddess",
+                    !present && director.IsRunning))
+                SpawnGoddess(ui, encounters);
+            ui.Hint("The panel closes so she can surface. Swim into her to open the ability screen.");
+        }
+
+        private static void SpawnGoddess(DebugPanel ui, GoddessEncounterDirector encounters)
+        {
+            if (encounters.ForceEncounter(GODDESS_WINDOW_SECONDS) == null)
+            {
+                ui.Notify("Couldn't spawn the Goddess (already present, or no prefab assigned).");
+                return;
+            }
+
+            // Her emerge animation is frozen while the panel holds the pause.
+            ui.Notify("Pool Goddess spawned.");
+            ui.SetOpen(false);
         }
 
         private static void DrawLives(DebugPanel ui)

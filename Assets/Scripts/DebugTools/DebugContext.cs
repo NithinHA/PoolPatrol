@@ -1,4 +1,5 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+using Abilities.Goddess;
 using Player;
 using SpawningLogic;
 using UnityEngine;
@@ -13,6 +14,7 @@ namespace DebugTools
     {
         private static ArenaDirector _director;
         private static LevelManager _levelManager;
+        private static GoddessEncounterDirector _goddess;
         private static float _nextSearch;
 
         public static ArenaDirector Director
@@ -25,11 +27,16 @@ namespace DebugTools
             get { Refresh(); return _levelManager; }
         }
 
+        public static GoddessEncounterDirector Goddess
+        {
+            get { Refresh(); return _goddess; }
+        }
+
         public static PlayerController Player => PlayerController.Local;
 
         private static void Refresh()
         {
-            if (_director != null && _levelManager != null)
+            if (_director != null && _levelManager != null && _goddess != null)
                 return;
             if (Time.unscaledTime < _nextSearch)
                 return;
@@ -39,6 +46,8 @@ namespace DebugTools
                 _director = Object.FindFirstObjectByType<ArenaDirector>();
             if (_levelManager == null)
                 _levelManager = Object.FindFirstObjectByType<LevelManager>();
+            if (_goddess == null)
+                _goddess = Object.FindFirstObjectByType<GoddessEncounterDirector>();
         }
     }
 }
