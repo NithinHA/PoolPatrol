@@ -50,6 +50,10 @@ namespace PoolPatrol.Editor
             { "Assets/Prefabs/Enemies/RubberDuck_randomMove.prefab",   15 },
             { "Assets/Prefabs/Enemies/RubberDuck_chase.prefab",        20 },
             { "Assets/Prefabs/Enemies/RubberDuck_shooter.prefab",      25 },
+            { "Assets/Prefabs/Enemies/Trash_Floating.prefab",          10 },
+            { "Assets/Prefabs/Enemies/Turtle_GemCarrier.prefab",       10 },
+            { "Assets/Prefabs/Enemies/Turtle_HeartCarrier.prefab",     10 },
+            { "Assets/Prefabs/Enemies/Frog_LilyPad.prefab",            25 },
         };
 
         [MenuItem("PoolPatrol/Economy/Wire Score & Coins")]

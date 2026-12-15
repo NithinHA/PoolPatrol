@@ -15578,12 +15578,12 @@ MonoBehaviour:
   m_Goddess: {fileID: 1398440697}
   m_ShopUI: {fileID: 574485807}
   m_Overlay: {fileID: 1392930072}
-  m_IdleDuck: {fileID: 9002047774425090281, guid: 1ebd31b783d87ae45a0091eb189399d7, type: 3}
-  m_DrifterDuck: {fileID: 451910388429490016, guid: e037176f071c95a4f86e92d5c18a604c, type: 3}
-  m_ChaserDuck: {fileID: 8425030537939918830, guid: bbba8f00c1748124abb910d59d0533db, type: 3}
-  m_ShooterDuck: {fileID: 8294556068584543407, guid: 983f8244da7cacb4c9bba8222c8a84b8, type: 3}
-  m_GemDropper: {fileID: 8526437909133313751, guid: 4beb6780aeca84308a4e5b5af136090b, type: 3}
-  m_HeartDropper: {fileID: 5011922556510066043, guid: e8cb5f6e70da84d21b9b4ba5a29c4e61, type: 3}
+  m_IdleEnemy: {fileID: 3484683324646196112, guid: 3a802613b12de654f980fc31d7db8294, type: 3}
+  m_DrifterEnemy: {fileID: 451910388429490016, guid: e037176f071c95a4f86e92d5c18a604c, type: 3}
+  m_ChaserEnemy: {fileID: 8425030537939918830, guid: bbba8f00c1748124abb910d59d0533db, type: 3}
+  m_ShooterEnemy: {fileID: 8857150937891727230, guid: 52be2e00e4da2a84f84391c9b43b5724, type: 3}
+  m_GemDropper: {fileID: 5416106498594921013, guid: fc167d7c79e734940bd2b94ccf8a33ab, type: 3}
+  m_HeartDropper: {fileID: 2023644142331574496, guid: c4248c87a3029424494a71fd5231a360, type: 3}
   m_Pistol: {fileID: 11400000, guid: 347952ca3e1c3ac409a02facb263f435, type: 2}
   m_Shotgun: {fileID: 11400000, guid: be3731219d119f443b817341167c509e, type: 2}
   m_MinLineSeconds: 0.35

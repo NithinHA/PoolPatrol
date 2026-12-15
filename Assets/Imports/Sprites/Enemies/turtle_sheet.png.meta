@@ -1,0 +1,477 @@
+fileFormatVersion: 2
+guid: caac38786ffb5814a9c9865d611f6e24
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 180
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: turtle_gem_N
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 439
+        width: 199
+        height: 217
+      alignment: 9
+      pivot: {x: 0.496575, y: 0.325479}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d4e2d920ecb0f64187ead139113fbdf
+      internalID: -1764982072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: turtle_gem_NE
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 439
+        width: 195
+        height: 217
+      alignment: 9
+      pivot: {x: 0.4745, y: 0.374798}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 760f5e57cca50e94b822002c5250bfe9
+      internalID: -148936155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: turtle_gem_E
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 439
+        width: 236
+        height: 217
+      alignment: 9
+      pivot: {x: 0.433687, y: 0.409485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad1dd5720084d884bbd9756283aa20d2
+      internalID: 361178789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: turtle_gem_SE
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 439
+        width: 205
+        height: 217
+      alignment: 9
+      pivot: {x: 0.46496, y: 0.420904}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b92464e37d8ada943a44c454c7fd3b0a
+      internalID: 1507328819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: turtle_gem_S
+      rect:
+        serializedVersion: 2
+        x: 1197
+        y: 439
+        width: 196
+        height: 217
+      alignment: 9
+      pivot: {x: 0.489099, y: 0.474438}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 265ab1494538fc242a097d062f2c612f
+      internalID: 896802070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: turtle_heart_N
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 221
+        width: 198
+        height: 213
+      alignment: 9
+      pivot: {x: 0.492805, y: 0.324349}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7defe489589f94742b3f5a50149b48ec
+      internalID: -1283750123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: turtle_heart_NE
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 221
+        width: 196
+        height: 213
+      alignment: 9
+      pivot: {x: 0.47039, y: 0.374748}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 658b8ee235114854fbf87c13c0528bd7
+      internalID: -1701151086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: turtle_heart_E
+      rect:
+        serializedVersion: 2
+        x: 590
+        y: 221
+        width: 233
+        height: 213
+      alignment: 9
+      pivot: {x: 0.429278, y: 0.391717}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 647f6761a7e04ca49966a75cbbef485c
+      internalID: 3265506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: turtle_heart_SE
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 221
+        width: 205
+        height: 213
+      alignment: 9
+      pivot: {x: 0.469127, y: 0.411924}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 109f0dd0a070f884fb5cce547fc7b10a
+      internalID: 1619500131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: turtle_heart_S
+      rect:
+        serializedVersion: 2
+        x: 1195
+        y: 221
+        width: 203
+        height: 213
+      alignment: 9
+      pivot: {x: 0.483615, y: 0.476159}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54a33ca31db464448ac403c9ab840f8d
+      internalID: -959784350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: turtle_bare_N
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 2
+        width: 198
+        height: 212
+      alignment: 9
+      pivot: {x: 0.500847, y: 0.482588}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae74340b1b3c9974c91ff360e9e7e7b3
+      internalID: -1653552335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: turtle_bare_NE
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 2
+        width: 197
+        height: 212
+      alignment: 9
+      pivot: {x: 0.474713, y: 0.532488}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f57f63fc2fce45a4ab641734e343e956
+      internalID: -1874374507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: turtle_bare_E
+      rect:
+        serializedVersion: 2
+        x: 590
+        y: 2
+        width: 233
+        height: 212
+      alignment: 9
+      pivot: {x: 0.44169, y: 0.55846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7c9d9bcff1ee214a8141f4672dd840a
+      internalID: -536804642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: turtle_bare_SE
+      rect:
+        serializedVersion: 2
+        x: 906
+        y: 2
+        width: 201
+        height: 212
+      alignment: 9
+      pivot: {x: 0.474283, y: 0.568806}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22665ecd413ce6f41945ccb83a1ce99d
+      internalID: 1385055672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: turtle_bare_S
+      rect:
+        serializedVersion: 2
+        x: 1198
+        y: 2
+        width: 195
+        height: 212
+      alignment: 9
+      pivot: {x: 0.481131, y: 0.60151}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea1741553c5bc5d4e97e4b2af12f1fc5
+      internalID: 1511983452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: b4619a9e03a1bb6439393389cc2ca889
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      turtle_bare_E: -536804642
+      turtle_bare_N: -1653552335
+      turtle_bare_NE: -1874374507
+      turtle_bare_S: 1511983452
+      turtle_bare_SE: 1385055672
+      turtle_gem_E: 361178789
+      turtle_gem_N: -1764982072
+      turtle_gem_NE: -148936155
+      turtle_gem_S: 896802070
+      turtle_gem_SE: 1507328819
+      turtle_heart_E: 3265506
+      turtle_heart_N: -1283750123
+      turtle_heart_NE: -1701151086
+      turtle_heart_S: -959784350
+      turtle_heart_SE: 1619500131
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

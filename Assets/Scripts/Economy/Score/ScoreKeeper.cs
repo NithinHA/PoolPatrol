@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Enemy;
 using Player;
 using Pooling;
 using PTL.Framework;
@@ -116,6 +117,7 @@ namespace Economy
             }
 
             CollectableBase.OnAnyCollected += OnAnyCollected;
+            EnemyController.OnAnyEnemyDied += OnAnyEnemyDied;
         }
 
         private void OnDestroy()
@@ -129,6 +131,7 @@ namespace Economy
             }
 
             CollectableBase.OnAnyCollected -= OnAnyCollected;
+            EnemyController.OnAnyEnemyDied -= OnAnyEnemyDied;
 
             foreach (ShotGroup group in _groups)
                 Unbind(group);
@@ -257,6 +260,18 @@ namespace Economy
         }
 
 #endregion
+
+        /// <summary>
+        /// Kills no player shot made but that still count for the player (a frog's tongue catching
+        /// another enemy) score the enemy's base value, outside the streak and multi-kill system.
+        /// </summary>
+        private void OnAnyEnemyDied(EnemyController enemy)
+        {
+            if (enemy.DeathParameters.Attack != null || !enemy.DeathParameters.CreditPlayer)
+                return;
+
+            Award(enemy.ScoreValue, enemy.transform.position);
+        }
 
         private void OnAnyCollected(CollectableBase collectable)
         {

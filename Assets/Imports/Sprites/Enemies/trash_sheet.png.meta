@@ -1,0 +1,1052 @@
+fileFormatVersion: 2
+guid: d95e663658b389b4ba3bb2703b690ec8
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 210
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: trash_can_0
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 718
+        width: 131
+        height: 158
+      alignment: 9
+      pivot: {x: 0.493554, y: 0.504811}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00d40e5d062c9b14cbe559050ca37e81
+      internalID: 1016151404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_can_1
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 718
+        width: 142
+        height: 158
+      alignment: 9
+      pivot: {x: 0.490377, y: 0.503974}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd937eb5000d9174ba068d3363b67054
+      internalID: -459871552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_can_2
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 718
+        width: 147
+        height: 158
+      alignment: 9
+      pivot: {x: 0.496265, y: 0.508943}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 840f6f53a6521544fb00f59a176c5c50
+      internalID: -1744476976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_can_3
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 718
+        width: 153
+        height: 158
+      alignment: 9
+      pivot: {x: 0.500429, y: 0.497131}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0448e88774177314d9d86a90b3400680
+      internalID: -1496507979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_can_4
+      rect:
+        serializedVersion: 2
+        x: 922
+        y: 718
+        width: 160
+        height: 158
+      alignment: 9
+      pivot: {x: 0.499609, y: 0.48373}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d150cabb0ad25f4a836c9f10bad8e54
+      internalID: -2088219332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_can_5
+      rect:
+        serializedVersion: 2
+        x: 1146
+        y: 718
+        width: 148
+        height: 158
+      alignment: 9
+      pivot: {x: 0.500513, y: 0.495543}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f07845f0fbcf99c439199581b55cfeff
+      internalID: -1601595128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_can_6
+      rect:
+        serializedVersion: 2
+        x: 1361
+        y: 718
+        width: 145
+        height: 158
+      alignment: 9
+      pivot: {x: 0.483761, y: 0.515255}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42aa07172d055dd4dbf2223b28f9cefd
+      internalID: -1063810475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_can_7
+      rect:
+        serializedVersion: 2
+        x: 1578
+        y: 718
+        width: 152
+        height: 158
+      alignment: 9
+      pivot: {x: 0.492092, y: 0.505282}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfb7d5fe5a92bd14199f0a5361686795
+      internalID: 691413602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_bottle_0
+      rect:
+        serializedVersion: 2
+        x: 76
+        y: 534
+        width: 105
+        height: 168
+      alignment: 9
+      pivot: {x: 0.492147, y: 0.482507}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfa8d74744229b143b912fb7c2249a4a
+      internalID: 951253486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_bottle_1
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 534
+        width: 115
+        height: 168
+      alignment: 9
+      pivot: {x: 0.504961, y: 0.489848}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5662b73901ad524bb5ad4416be8d13e
+      internalID: 328503895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_bottle_2
+      rect:
+        serializedVersion: 2
+        x: 479
+        y: 534
+        width: 144
+        height: 168
+      alignment: 9
+      pivot: {x: 0.493343, y: 0.502956}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22998166cd5e6d546908325cbc20d517
+      internalID: -1867539053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_bottle_3
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 534
+        width: 162
+        height: 168
+      alignment: 9
+      pivot: {x: 0.482209, y: 0.467555}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca5dbe12146570143a224baab4eed5c3
+      internalID: -1175808775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_bottle_4
+      rect:
+        serializedVersion: 2
+        x: 905
+        y: 534
+        width: 174
+        height: 168
+      alignment: 9
+      pivot: {x: 0.471821, y: 0.478757}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8801a9f380288154cbc9d97379f37d5b
+      internalID: 1844588475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_bottle_5
+      rect:
+        serializedVersion: 2
+        x: 1132
+        y: 534
+        width: 170
+        height: 168
+      alignment: 9
+      pivot: {x: 0.513036, y: 0.504547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ba68a8501e700d4a8da0bb7e8bab856
+      internalID: 1375869602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_bottle_6
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 534
+        width: 149
+        height: 168
+      alignment: 9
+      pivot: {x: 0.497361, y: 0.479078}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae9a7914a8bb2f1419fb77bc87cff76c
+      internalID: 1138921213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_bottle_7
+      rect:
+        serializedVersion: 2
+        x: 1604
+        y: 534
+        width: 112
+        height: 168
+      alignment: 9
+      pivot: {x: 0.508661, y: 0.507663}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 466a1ed4860707143b5b2996b8250375
+      internalID: -2117252616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_cup_0
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 363
+        width: 138
+        height: 168
+      alignment: 9
+      pivot: {x: 0.477261, y: 0.491171}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 694ec06bb3cd019438f2765291d7c51a
+      internalID: -976258333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_cup_1
+      rect:
+        serializedVersion: 2
+        x: 277
+        y: 363
+        width: 139
+        height: 168
+      alignment: 9
+      pivot: {x: 0.458069, y: 0.49647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9728b2023a8c3d4d9e2ed7def013f02
+      internalID: 1017258836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_cup_2
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 363
+        width: 169
+        height: 168
+      alignment: 9
+      pivot: {x: 0.433607, y: 0.491362}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c11a118146de18e45b638031803af9e6
+      internalID: -2023962959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_cup_3
+      rect:
+        serializedVersion: 2
+        x: 699
+        y: 363
+        width: 145
+        height: 168
+      alignment: 9
+      pivot: {x: 0.533949, y: 0.485631}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f61bbd6ab1610084c91111c6d98c33be
+      internalID: 416115177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_cup_4
+      rect:
+        serializedVersion: 2
+        x: 915
+        y: 363
+        width: 150
+        height: 168
+      alignment: 9
+      pivot: {x: 0.536919, y: 0.464373}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffbd8111cf06af44eac6480a94d09a33
+      internalID: -1509782208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_cup_5
+      rect:
+        serializedVersion: 2
+        x: 1138
+        y: 363
+        width: 144
+        height: 168
+      alignment: 9
+      pivot: {x: 0.528081, y: 0.468127}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 583d4a5a972149144a8679ce0eae08b7
+      internalID: -2147319892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_cup_6
+      rect:
+        serializedVersion: 2
+        x: 1368
+        y: 363
+        width: 133
+        height: 168
+      alignment: 9
+      pivot: {x: 0.490581, y: 0.513974}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59b6e70dceb98fb48abba07ceb59c577
+      internalID: 2031002115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_cup_7
+      rect:
+        serializedVersion: 2
+        x: 1583
+        y: 363
+        width: 137
+        height: 168
+      alignment: 9
+      pivot: {x: 0.502196, y: 0.545606}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab6d8dfbbb58fa2479da3c87a39b5453
+      internalID: 2136205952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_bag_0
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 186
+        width: 162
+        height: 167
+      alignment: 9
+      pivot: {x: 0.501278, y: 0.473048}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3ef4c14f9ad202428a86d08505c8d69
+      internalID: -976954690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_bag_1
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 186
+        width: 160
+        height: 167
+      alignment: 9
+      pivot: {x: 0.535132, y: 0.475401}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 028afefea60f17d48ad419845064f693
+      internalID: 1273755623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_bag_2
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 186
+        width: 174
+        height: 167
+      alignment: 9
+      pivot: {x: 0.50364, y: 0.513373}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a22152a5e092d6b48bc2814c42e84bef
+      internalID: 422844560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_bag_3
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 186
+        width: 174
+        height: 167
+      alignment: 9
+      pivot: {x: 0.479574, y: 0.497015}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8642a092af072e84581049bcfa667aee
+      internalID: 1307232108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_bag_4
+      rect:
+        serializedVersion: 2
+        x: 905
+        y: 186
+        width: 172
+        height: 167
+      alignment: 9
+      pivot: {x: 0.474253, y: 0.460425}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec0e21cb47b5f1948b0d4c275c68aee7
+      internalID: -947392257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_bag_5
+      rect:
+        serializedVersion: 2
+        x: 1121
+        y: 186
+        width: 174
+        height: 167
+      alignment: 9
+      pivot: {x: 0.475795, y: 0.480996}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0a55b0e8db9e0444b9cba9bc1cc5d67
+      internalID: -1284400689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_bag_6
+      rect:
+        serializedVersion: 2
+        x: 1343
+        y: 186
+        width: 175
+        height: 167
+      alignment: 9
+      pivot: {x: 0.492445, y: 0.515755}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aed5082010d164545bf58ad8c1274a6a
+      internalID: 422472470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_bag_7
+      rect:
+        serializedVersion: 2
+        x: 1562
+        y: 186
+        width: 183
+        height: 167
+      alignment: 9
+      pivot: {x: 0.504886, y: 0.549734}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0c44c723646a1c488bfca7869c2feb3
+      internalID: -1886668972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_chips_0
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 11
+        width: 152
+        height: 168
+      alignment: 9
+      pivot: {x: 0.50732, y: 0.475087}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9903b42a1f76734b97c16d6f310d3b9
+      internalID: 1598039326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_chips_1
+      rect:
+        serializedVersion: 2
+        x: 254
+        y: 11
+        width: 176
+        height: 168
+      alignment: 9
+      pivot: {x: 0.516832, y: 0.50186}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 690b25c5df09b65458b53daf830bba59
+      internalID: 980739362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_chips_2
+      rect:
+        serializedVersion: 2
+        x: 467
+        y: 11
+        width: 191
+        height: 168
+      alignment: 9
+      pivot: {x: 0.507422, y: 0.537745}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db811b1e0ad0def46a47b1aa31f2f1b7
+      internalID: 1942804212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_chips_3
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 11
+        width: 167
+        height: 168
+      alignment: 9
+      pivot: {x: 0.507035, y: 0.53791}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 192d2e34de6e1ae438ce4b9e35f13057
+      internalID: 1667335556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_chips_4
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 11
+        width: 156
+        height: 168
+      alignment: 9
+      pivot: {x: 0.495277, y: 0.53773}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1dc179211bfeb7409ccb5377c890c2f
+      internalID: 950459192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_chips_5
+      rect:
+        serializedVersion: 2
+        x: 1142
+        y: 11
+        width: 147
+        height: 168
+      alignment: 9
+      pivot: {x: 0.489446, y: 0.523584}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc61f4fc97d732d46a3e5239dd9774a3
+      internalID: -503981467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_chips_6
+      rect:
+        serializedVersion: 2
+        x: 1352
+        y: 11
+        width: 159
+        height: 168
+      alignment: 9
+      pivot: {x: 0.528421, y: 0.503353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 411c823f9d4bc9b4d8ae3eb3a111f7c0
+      internalID: 1265743294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: trash_chips_7
+      rect:
+        serializedVersion: 2
+        x: 1572
+        y: 11
+        width: 165
+        height: 168
+      alignment: 9
+      pivot: {x: 0.522526, y: 0.498544}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79cfe2cc7f0959e42b752ee671721a7e
+      internalID: 1540152849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: c7dc9db7f5cba3b408d33a6d4f8ad6ff
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      trash_bag_0: -976954690
+      trash_bag_1: 1273755623
+      trash_bag_2: 422844560
+      trash_bag_3: 1307232108
+      trash_bag_4: -947392257
+      trash_bag_5: -1284400689
+      trash_bag_6: 422472470
+      trash_bag_7: -1886668972
+      trash_bottle_0: 951253486
+      trash_bottle_1: 328503895
+      trash_bottle_2: -1867539053
+      trash_bottle_3: -1175808775
+      trash_bottle_4: 1844588475
+      trash_bottle_5: 1375869602
+      trash_bottle_6: 1138921213
+      trash_bottle_7: -2117252616
+      trash_can_0: 1016151404
+      trash_can_1: -459871552
+      trash_can_2: -1744476976
+      trash_can_3: -1496507979
+      trash_can_4: -2088219332
+      trash_can_5: -1601595128
+      trash_can_6: -1063810475
+      trash_can_7: 691413602
+      trash_chips_0: 1598039326
+      trash_chips_1: 980739362
+      trash_chips_2: 1942804212
+      trash_chips_3: 1667335556
+      trash_chips_4: 950459192
+      trash_chips_5: -503981467
+      trash_chips_6: 1265743294
+      trash_chips_7: 1540152849
+      trash_cup_0: -976258333
+      trash_cup_1: 1017258836
+      trash_cup_2: -2023962959
+      trash_cup_3: 416115177
+      trash_cup_4: -1509782208
+      trash_cup_5: -2147319892
+      trash_cup_6: 2031002115
+      trash_cup_7: 2136205952
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

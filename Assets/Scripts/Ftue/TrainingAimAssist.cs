@@ -35,7 +35,7 @@ namespace Ftue
             float bestScore = float.MaxValue;
             foreach (EnemyController enemy in Object.FindObjectsByType<EnemyController>(FindObjectsSortMode.None))
             {
-                if (enemy == null || enemy.IsDead)
+                if (enemy == null || !enemy.IsTargetable)
                     continue;
 
                 Vector2 position = enemy.transform.position;

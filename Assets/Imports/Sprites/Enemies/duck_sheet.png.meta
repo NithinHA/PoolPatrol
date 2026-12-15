@@ -1,0 +1,477 @@
+fileFormatVersion: 2
+guid: bfe1d1c2a44b1ae4e85f4481dd9d4330
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 275
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: duck_white_N
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 589
+        width: 265
+        height: 286
+      alignment: 9
+      pivot: {x: 0.496667, y: 0.468013}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06f55481e3e03054ab48882eb67b65fb
+      internalID: 1661703290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: duck_white_NE
+      rect:
+        serializedVersion: 2
+        x: 428
+        y: 600
+        width: 292
+        height: 251
+      alignment: 9
+      pivot: {x: 0.487725, y: 0.528969}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0e0d7a4138e51b45af5cf96a2cce297
+      internalID: 2087529783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: duck_white_E
+      rect:
+        serializedVersion: 2
+        x: 743
+        y: 593
+        width: 318
+        height: 233
+      alignment: 9
+      pivot: {x: 0.474318, y: 0.515783}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f21bed2ec701202428112e6ff8fd79b5
+      internalID: 1988893751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: duck_white_SE
+      rect:
+        serializedVersion: 2
+        x: 1089
+        y: 600
+        width: 281
+        height: 249
+      alignment: 9
+      pivot: {x: 0.494929, y: 0.464709}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47f5470a3364e664dada653320b113db
+      internalID: -1865874528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: duck_white_S
+      rect:
+        serializedVersion: 2
+        x: 1437
+        y: 583
+        width: 258
+        height: 283
+      alignment: 9
+      pivot: {x: 0.500354, y: 0.51091}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8422ac4e810dcd4bb517de0d5b7ef18
+      internalID: -804737932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: duck_yellow_N
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 302
+        width: 265
+        height: 279
+      alignment: 9
+      pivot: {x: 0.500259, y: 0.464232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f70058f3daba414287f435151d1faf4
+      internalID: 493765316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: duck_yellow_NE
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 310
+        width: 294
+        height: 249
+      alignment: 9
+      pivot: {x: 0.488988, y: 0.524074}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec7585f40ef1e1f4d8dd83292e571e7b
+      internalID: -621722414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: duck_yellow_E
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 303
+        width: 317
+        height: 230
+      alignment: 9
+      pivot: {x: 0.471551, y: 0.52395}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63cac8edda2c61a4ea8c7c43d21759fb
+      internalID: -2025774419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: duck_yellow_SE
+      rect:
+        serializedVersion: 2
+        x: 1091
+        y: 309
+        width: 283
+        height: 247
+      alignment: 9
+      pivot: {x: 0.492326, y: 0.466595}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b1984665a51cee4ab2b0fb943489b35
+      internalID: 1815906494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: duck_yellow_S
+      rect:
+        serializedVersion: 2
+        x: 1434
+        y: 297
+        width: 260
+        height: 274
+      alignment: 9
+      pivot: {x: 0.50227, y: 0.50617}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 563f939ac7e0c894282d2977f71793b6
+      internalID: 800831532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: duck_pink_N
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 11
+        width: 267
+        height: 286
+      alignment: 9
+      pivot: {x: 0.497802, y: 0.467686}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9aa74882390304946839715076089546
+      internalID: 88111238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: duck_pink_NE
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 25
+        width: 295
+        height: 254
+      alignment: 9
+      pivot: {x: 0.487808, y: 0.528176}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc2d6963cec3b8243a01e9a5ca3b58dd
+      internalID: 1970928154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: duck_pink_E
+      rect:
+        serializedVersion: 2
+        x: 742
+        y: 19
+        width: 319
+        height: 235
+      alignment: 9
+      pivot: {x: 0.474031, y: 0.521243}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6370252231a59fd4c977ca3edfa1b3f9
+      internalID: 928051868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: duck_pink_SE
+      rect:
+        serializedVersion: 2
+        x: 1090
+        y: 24
+        width: 284
+        height: 251
+      alignment: 9
+      pivot: {x: 0.492915, y: 0.467386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40a737dc3eebd4e459dd67eabb6fdb0a
+      internalID: 526856853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: duck_pink_S
+      rect:
+        serializedVersion: 2
+        x: 1436
+        y: 9
+        width: 263
+        height: 288
+      alignment: 9
+      pivot: {x: 0.498515, y: 0.485539}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a54ac9c05cba93408c47a6dc244b102
+      internalID: 604579170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 2b8d38fa77ef6314d9c9e9586a5b47e9
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      duck_pink_E: 928051868
+      duck_pink_N: 88111238
+      duck_pink_NE: 1970928154
+      duck_pink_S: 604579170
+      duck_pink_SE: 526856853
+      duck_white_E: 1988893751
+      duck_white_N: 1661703290
+      duck_white_NE: 2087529783
+      duck_white_S: -804737932
+      duck_white_SE: -1865874528
+      duck_yellow_E: -2025774419
+      duck_yellow_N: 493765316
+      duck_yellow_NE: -621722414
+      duck_yellow_S: 800831532
+      duck_yellow_SE: 1815906494
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
