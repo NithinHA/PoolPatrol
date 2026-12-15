@@ -41,7 +41,7 @@ PoolPatrol is a top-down 2D arcade shooter built in **Unity 6 (6000.0.36f1)** wi
 - **Private non-serialized fields**: `_camelCase` (e.g. `_movement`, `_reloadTimer`).
 - **Public fields / properties**: `PascalCase`.
 - **Namespaces** are per-subsystem and do NOT mirror the folder path: `PTL.Framework`,
-  `PTL.Framework.Services`, `Enemy`, `Enemy.Movement`, `Enemy.Attack`, `Enemy.Death`, `Weapon`,
+  `PTL.Framework.Services`, `Enemy`, `Enemy.Movement`, `Enemy.Attack`, `Enemy.Death`, `Enemy.Spawn`, `Weapon`,
   `Pooling`, `SpawningLogic`, `Player`, `Movement`, `Utils`. `Constants` has **no** namespace.
   When adding a file, use the namespace already used by its sibling files, not a new one.
 - Prefer `[Header("...")]` / `[Space]` to group inspector fields, as existing weapons/enemies do.
@@ -53,7 +53,7 @@ PoolPatrol is a top-down 2D arcade shooter built in **Unity 6 (6000.0.36f1)** wi
 ## Composition over inheritance
 
 Enemies and weapons favor **small composable components** and callback objects over deep hierarchies:
-- Enemy behavior = separate `EnemyMovement`, `EnemyAttack`, and `IOnDeathEffect` components on one prefab.
+- Enemy behavior = separate `EnemyMovement`, `EnemyAttack`, `EnemySpawnSequence`, `EnemyDeathSequence` and `IOnDeathEffect` components on one prefab.
 - A shot returns a `WeaponAttack` with `OnHitSuccess` / `OnHitFail` / `OnAttackComplete` callbacks
   rather than the weapon polling results.
 Keep new features in this style.

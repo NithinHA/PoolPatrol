@@ -17,7 +17,7 @@ MonoBehaviour:
     Weight: 3
   - Prefab: {fileID: 8425030537939918830, guid: bbba8f00c1748124abb910d59d0533db, type: 3}
     Weight: 2
-  - Prefab: {fileID: 9002047774425090281, guid: 1ebd31b783d87ae45a0091eb189399d7, type: 3}
+  - Prefab: {fileID: 3484683324646196112, guid: 3a802613b12de654f980fc31d7db8294, type: 3}
     Weight: 2
   MaxConcurrentEnemies: 6
   SpawnIntervalMin: 2

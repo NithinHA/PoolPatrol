@@ -15,6 +15,7 @@ using UI.Shop;
 using UI.Reward;
 using UI.Transition;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using Weapon;
 
@@ -45,11 +46,11 @@ namespace Ftue
         [SerializeField] private AbilityShopUI m_ShopUI;
         [SerializeField] private FtueOverlay m_Overlay;
 
-        [Header("Ducks the lessons spawn")]
-        [SerializeField] private EnemyController m_IdleDuck;
-        [SerializeField] private EnemyController m_DrifterDuck;
-        [SerializeField] private EnemyController m_ChaserDuck;
-        [SerializeField] private EnemyController m_ShooterDuck;
+        [Header("Enemies the lessons spawn (by role)")]
+        [FormerlySerializedAs("m_IdleDuck")] [SerializeField] private EnemyController m_IdleEnemy;
+        [FormerlySerializedAs("m_DrifterDuck")] [SerializeField] private EnemyController m_DrifterEnemy;
+        [FormerlySerializedAs("m_ChaserDuck")] [SerializeField] private EnemyController m_ChaserEnemy;
+        [FormerlySerializedAs("m_ShooterDuck")] [SerializeField] private EnemyController m_ShooterEnemy;
         [SerializeField] private EnemyController m_GemDropper;
         [SerializeField] private EnemyController m_HeartDropper;
 
@@ -73,10 +74,10 @@ namespace Ftue
         public AbilityShopUI ShopUI => m_ShopUI;
         public FtueOverlay Overlay => m_Overlay;
 
-        public EnemyController IdleDuck => m_IdleDuck;
-        public EnemyController DrifterDuck => m_DrifterDuck;
-        public EnemyController ChaserDuck => m_ChaserDuck;
-        public EnemyController ShooterDuck => m_ShooterDuck;
+        public EnemyController IdleEnemy => m_IdleEnemy;
+        public EnemyController DrifterEnemy => m_DrifterEnemy;
+        public EnemyController ChaserEnemy => m_ChaserEnemy;
+        public EnemyController ShooterEnemy => m_ShooterEnemy;
         public EnemyController GemDropper => m_GemDropper;
         public EnemyController HeartDropper => m_HeartDropper;
         public WeaponDefinitionSO PistolItem => m_Pistol;
@@ -480,30 +481,36 @@ namespace Ftue
             yield return WaitFor(() => ShotCount > start && (!holdOnly || LastShotWasHold));
         }
 
-        /// <summary>Spawns one duck at <paramref name="position"/> and waits until it is in the water.</summary>
+        /// <summary>Spawns one enemy at <paramref name="position"/> and waits until it can be hit.</summary>
         public IEnumerator Spawn(EnemyController prefab, Vector2 position, List<EnemyController> into = null)
         {
             yield return SpawnGroup(prefab, new[] { position }, into);
         }
 
-        /// <summary>Spawns ducks at every position together and waits until all have landed.</summary>
+        /// <summary>
+        /// Spawns enemies at every position together and waits until all have landed and finished
+        /// emerging (e.g. a frog leaping onto its lily pad), so a "tap it" hint never points at
+        /// something that can't be hit yet.
+        /// </summary>
         public IEnumerator SpawnGroup(EnemyController prefab, IList<Vector2> positions, List<EnemyController> into = null)
         {
             if (_skipping || m_ArenaDirector == null || prefab == null)
                 yield break;
 
             EndTalkAndPlay();
-            int landed = 0;
+            var spawned = new List<EnemyController>(positions.Count);
             foreach (Vector2 p in positions)
             {
                 m_ArenaDirector.SpawnScripted(prefab, ClampToPool(p), enemy =>
                 {
-                    landed++;
+                    spawned.Add(enemy);
                     into?.Add(enemy);
                 });
             }
 
-            while (!_skipping && landed < positions.Count)
+            while (!_skipping && spawned.Count < positions.Count)
+                yield return null;
+            while (!_skipping && spawned.Exists(e => e != null && !e.IsDead && !e.IsReady))
                 yield return null;
         }
 

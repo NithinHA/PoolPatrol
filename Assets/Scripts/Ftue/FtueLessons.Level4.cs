@@ -37,7 +37,7 @@ namespace Ftue
         private static IEnumerator L4_Outro(FtueDirector f)
         {
             yield return f.Say("That's how it's done! Welcome to the Pool Patrol, lifeguard.");
-            yield return f.Say($"The {K(f.NextArenaName)} needs you. Go show those ducks who's in charge!");
+            yield return f.Say($"The {K(f.NextArenaName)} needs you. Go show that pool who's in charge!");
         }
     }
 }

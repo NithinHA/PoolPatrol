@@ -305,12 +305,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_RotationSpeed: 1
-  m_DirectionalRenderer: {fileID: 8300541217338059593}
-  m_SpriteFront: {fileID: -571700449, guid: 2020a03a6f18d47abac2677cc02c22d5, type: 3}
-  m_SpriteBack: {fileID: -1285556305, guid: 2020a03a6f18d47abac2677cc02c22d5, type: 3}
-  m_SpriteLeft45: {fileID: 1646033857, guid: 2020a03a6f18d47abac2677cc02c22d5, type: 3}
-  m_SpriteLeft90: {fileID: -1610054936, guid: 2020a03a6f18d47abac2677cc02c22d5, type: 3}
-  m_SpriteLeft135: {fileID: 1242621209, guid: 2020a03a6f18d47abac2677cc02c22d5, type: 3}
+  m_DirectionalSprites:
+    m_Renderer: {fileID: 8300541217338059593}
+    m_Front: {fileID: -571700449, guid: 2020a03a6f18d47abac2677cc02c22d5, type: 3}
+    m_Back: {fileID: -1285556305, guid: 2020a03a6f18d47abac2677cc02c22d5, type: 3}
+    m_Left45: {fileID: 1646033857, guid: 2020a03a6f18d47abac2677cc02c22d5, type: 3}
+    m_Left90: {fileID: -1610054936, guid: 2020a03a6f18d47abac2677cc02c22d5, type: 3}
+    m_Left135: {fileID: 1242621209, guid: 2020a03a6f18d47abac2677cc02c22d5, type: 3}
   m_KnockbackRecoveryTime: 0.3
   m_Gfx: {fileID: 1120189835699113969}
   m_Speed: 1

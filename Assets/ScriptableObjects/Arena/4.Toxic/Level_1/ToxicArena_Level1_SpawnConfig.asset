@@ -19,10 +19,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8b6dd0354242d364792d3d7d4682ea8b, type: 2}
   - {fileID: 11400000, guid: bb8e917e08704474896c7b8fb3c13a2d, type: 2}
   Rewards:
-    GemDropperPrefab: {fileID: 8526437909133313751, guid: 4beb6780aeca84308a4e5b5af136090b, type: 3}
+    GemDropperPrefab: {fileID: 5416106498594921013, guid: fc167d7c79e734940bd2b94ccf8a33ab, type: 3}
     TargetGemDropperCount: 120
     GemMinInterval: 4
-    HeartDropperPrefab: {fileID: 5011922556510066043, guid: e8cb5f6e70da84d21b9b4ba5a29c4e61, type: 3}
+    HeartDropperPrefab: {fileID: 2023644142331574496, guid: c4248c87a3029424494a71fd5231a360, type: 3}
     MaxHeartDroppers: 5
     BarelyHurtDelay: 60
     CriticalDelay: 10

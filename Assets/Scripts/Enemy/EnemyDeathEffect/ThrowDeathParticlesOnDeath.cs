@@ -10,6 +10,13 @@ namespace Enemy.Death
         [SerializeField] private ParticleSystem m_DeathParticlesPrefab;
         [SerializeField] private Color m_DeathParticlesColor = Color.white;
 
+        /// <summary>Splash colour; set at spawn by enemies that pick their look at random.</summary>
+        public Color DeathParticlesColor
+        {
+            get => m_DeathParticlesColor;
+            set => m_DeathParticlesColor = value;
+        }
+
         public void Execute(EnemyDeathParameters parameters)
         {
             if (parameters.CollidingObject == null)

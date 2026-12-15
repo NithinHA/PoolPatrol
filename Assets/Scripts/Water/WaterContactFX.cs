@@ -52,6 +52,24 @@ public class WaterContactFX : MonoBehaviour
     private SpriteRenderer _ring;
     private Vector3 _bobBase;
     private float _bobPhase;
+    private float _ringPhase;
+    private float _presence = 1f;
+
+    /// <summary>
+    /// Fades the shadow and waterline ring together (1 = floating on the surface, 0 = not in contact
+    /// with it), e.g. while the object dives under, rises out of the water or is flung away.
+    /// </summary>
+    public void SetPresence(float presence)
+    {
+        _presence = Mathf.Clamp01(presence);
+        if (_shadow != null)
+            _shadow.color = new Color(1f, 1f, 1f, m_ShadowStrength * _presence);
+        if (_ring != null)
+        {
+            _ring.color = new Color(_ringPhase, 1f, 1f, m_RingIntensity * _presence);
+            _ring.enabled = _presence > 0.001f;
+        }
+    }
 
 #region Unity callbacks
 
@@ -75,10 +93,16 @@ public class WaterContactFX : MonoBehaviour
             if (m_RingMaterial == null || m_RingSprite == null)
                 Debug.LogWarning($"[WaterContactFX] {name} is missing its ring material or sprite.");
             else
+            {
                 // Red carries a per-object phase so neighbouring rings don't pulse in step.
+                _ringPhase = Random.value;
                 _ring = CreateChild("WaterlineRing", m_RingMaterial, m_RingOrder, m_RingSprite,
-                                    new Color(Random.value, 1f, 1f, m_RingIntensity));
+                                    new Color(_ringPhase, 1f, 1f, m_RingIntensity));
+            }
         }
+
+        if (_presence < 1f)
+            SetPresence(_presence);
     }
 
     private void OnDisable()

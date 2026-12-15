@@ -10,8 +10,8 @@ using UnityEngine;
 
 namespace Ftue
 {
-    // Drill 3 - Treasure & the Goddess: gem droppers and gems (run currency), coin pouches and
-    // coins (kept forever), heart droppers, and trading gems with the Pool Goddess for abilities.
+    // Drill 3 - Treasure & the Goddess: gem turtles and gems (run currency), coin pouches and
+    // coins (kept forever), heart turtles, and trading gems with the Pool Goddess for abilities.
     public static partial class FtueLessons
     {
         /// <summary>Gems the Goddess lesson guarantees, so at least one offer is affordable.</summary>
@@ -20,7 +20,7 @@ namespace Ftue
         private static IEnumerator L3_Gems(FtueDirector f)
         {
             yield return f.Banner("DRILL 3", f.Config != null ? f.Config.Training.Title : "Treasure & the Goddess");
-            yield return f.Say($"Popping ducks is only half the job. Let's talk {K("treasure")}!");
+            yield return f.Say($"Clearing the pool is only half the job. Let's talk {K("treasure")}!");
 
             // First dropper, fully guided.
             bool collected = false;
@@ -31,14 +31,17 @@ namespace Ftue
                 if (dropper.Count == 0) break;
 
                 if (attempt == 0)
-                    yield return f.Say($"See that sparkly duck? It's a {K("Gem Dropper")}. Pop it to spill its gems!",
+                {
+                    yield return f.Say($"See that turtle with the glass shell? It's a {K("Gem Turtle")}. Crack its shell to spill its gems!",
                         FtueTarget.World(dropper[0].transform, 1.1f));
+                    yield return f.Say($"Turtles are shy: get {K("too close")} and they dive out of reach. Shoot them from a distance!");
+                }
                 else
-                    f.Hint("The gems sank! Here's another dropper - grab the gems quickly this time.");
+                    f.Hint("The gems sank! Here's another turtle - grab the gems quickly this time.");
 
-                Vector3 at = dropper[0].transform.position;
-                f.Hint($"{K("Tap")} the Gem Dropper!");
+                f.Hint($"{K("Tap")} the Gem Turtle!");
                 yield return PopAll(f, dropper, null);
+                Vector3 at = DropPoint(f, dropper);
 
                 f.Hint($"Swim over the {K("gems")} to scoop them up!");
                 yield return CollectDrops<GemCollectable>(f, at, ok => collected = ok);
@@ -57,20 +60,20 @@ namespace Ftue
                 f.AwayFromPlayer(new Vector2(-1f, 0.5f), 4.5f),
                 f.AwayFromPlayer(new Vector2(0.3f, -1f), 4f),
             }, droppers);
-            f.Hint("Pop both droppers and collect every gem!");
-            yield return PopAll(f, droppers, "Pop the Gem Droppers");
+            f.Hint("Crack both turtles and collect every gem!");
+            yield return PopAll(f, droppers, "Crack the Gem Turtles");
             yield return f.Wait(2.5f);   // time to sweep up what spilled
             f.Progress(1f);
         }
 
         private static IEnumerator L3_Coins(FtueDirector f)
         {
-            // A dropper that is guaranteed to leave a coin pouch behind.
+            // A turtle that is guaranteed to leave a coin pouch behind.
             var dropper = new List<EnemyController>();
             yield return f.Spawn(f.GemDropper, f.AwayFromPlayer(new Vector2(0.6f, 1f), 4.5f), dropper);
-            f.Hint("Here's another Gem Dropper. Pop it!", dropper.Count > 0 ? FtueTarget.World(dropper[0].transform, 1.1f) : default);
-            Vector3 at = dropper.Count > 0 ? dropper[0].transform.position : (Vector3)f.PlayerPosition;
+            f.Hint("Here's another Gem Turtle. Crack it!", dropper.Count > 0 ? FtueTarget.World(dropper[0].transform, 1.1f) : default);
             yield return PopAll(f, dropper, null);
+            Vector3 at = DropPoint(f, dropper);
 
             if (!f.Skipping)
             {
@@ -78,7 +81,7 @@ namespace Ftue
                 var pouch = ObjectPoolManager.Instance.SpawnItem(PoolableItemType.DroppedCoinPouch,
                     at + new Vector3(0.6f, 0.4f, 0f), Quaternion.identity) as Component;
                 if (pouch != null)
-                    yield return f.Say($"Lucky you - a {K("Coin Pouch")}! Droppers sometimes leave one behind. Grab it!",
+                    yield return f.Say($"Lucky you - a {K("Coin Pouch")}! Turtles sometimes leave one behind. Grab it!",
                         FtueTarget.World(pouch.transform, 0.9f));
             }
 
@@ -110,7 +113,7 @@ namespace Ftue
             else
             {
                 // Already bruised from the drills: no need to soak them any further.
-                yield return f.Say($"Looks like those ducks already cost you {K("a few lives")}.", lives);
+                yield return f.Say($"Looks like those drills already cost you {K("a few lives")}.", lives);
             }
             f.Progress(0.3f);
 
@@ -122,14 +125,14 @@ namespace Ftue
                 if (heart.Count == 0) break;
 
                 if (attempt == 0)
-                    yield return f.Say($"When you're hurt, {K("Heart Droppers")} show up. Pop one and grab the heart to win a life back!",
+                    yield return f.Say($"When you're hurt, {K("Heart Turtles")} show up. Crack one's shell and grab the heart to win a life back!",
                         FtueTarget.World(heart[0].transform, 1.1f));
                 else
                     f.Hint("The heart sank! Try again - grab it quickly.");
 
-                Vector3 at = heart[0].transform.position;
-                f.Hint($"{K("Tap")} the Heart Dropper!");
+                f.Hint($"{K("Tap")} the Heart Turtle!");
                 yield return PopAll(f, heart, null);
+                Vector3 at = DropPoint(f, heart);
                 f.Hint($"Grab the {K("heart")}!");
                 yield return CollectDrops<HeartCollectable>(f, at, ok => gotHeart = ok);
             }
@@ -196,7 +199,7 @@ namespace Ftue
 
         private static IEnumerator L3_WaveIntro(FtueDirector f)
         {
-            yield return f.Say($"One more {K("wave")}. Pop the droppers and grab every gem you see!",
+            yield return f.Say($"One more {K("wave")}. Crack the turtles and grab every gem you see!",
                 f.HudProgress != null ? FtueTarget.Ui(f.HudProgress) : default);
         }
 
@@ -210,6 +213,16 @@ namespace Ftue
         /// Waits until the player picks up a drop of type <typeparamref name="T"/>, or every such
         /// drop has sunk. Shows a marker where they fell. Reports whether anything was collected.
         /// </summary>
+        /// <summary>
+        /// Where a dropper's loot landed: where it was when it died (it may have swum far from its
+        /// spawn point, and lingers for its death animation), or the player if it is already gone.
+        /// </summary>
+        private static Vector3 DropPoint(FtueDirector f, List<EnemyController> dropper)
+        {
+            EnemyController enemy = dropper.Count > 0 ? dropper[0] : null;
+            return enemy != null ? enemy.transform.position : (Vector3)f.PlayerPosition;
+        }
+
         private static IEnumerator CollectDrops<T>(FtueDirector f, Vector3 at, System.Action<bool> result) where T : CollectableBase
         {
             bool collected = false;

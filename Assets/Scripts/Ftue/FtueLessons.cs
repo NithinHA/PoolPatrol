@@ -14,7 +14,7 @@ namespace Ftue
     /// before the Shallow End -
     ///   1. First Splash - recoil movement, the HUD, tap / hold shooting, range, Pistol streaks.
     ///   2. Scatter Shot - the Shotgun is handed over: its cone, shell-by-shell reload, reach, streaks,
-    ///      and the ducks that fight back.
+    ///      and the enemies that fight back.
     ///   3. Treasure &amp; the Goddess - gems, coins, hearts, and trading gems with the Pool Goddess.
     ///   4. Final Drill - no hand-holding; clearing it opens the Shallow End.
     /// Each level's lessons live in their own partial file.
@@ -152,10 +152,10 @@ namespace Ftue
                 yield break;       // the pool is too small for this weapon to be out of range
 
             var duck = new List<EnemyController>();
-            yield return f.Spawn(f.IdleDuck, far, duck);
+            yield return f.Spawn(f.IdleEnemy, far, duck);
             if (duck.Count == 0) yield break;
 
-            yield return f.Say($"That duck is out of range. Shoot {K("away")} from it to paddle closer, then pop it!",
+            yield return f.Say($"That one's out of range. Shoot {K("away")} from it to paddle closer, then clear it!",
                 FtueTarget.World(duck[0].transform, 1.1f));
 
             f.Hint("Get it inside your range ring, then tap it.", FtueTarget.World(duck[0].transform, 1.1f));
@@ -209,7 +209,7 @@ namespace Ftue
                 if (ducks.Count < 2)
                 {
                     Vector2 spot = f.AwayFromPlayer(directions[dirIndex++ % directions.Length], 3.5f);
-                    yield return f.Spawn(f.IdleDuck, spot, ducks);
+                    yield return f.Spawn(f.IdleEnemy, spot, ducks);
                 }
 
                 EnemyController next = FtueDirector.FirstAlive(ducks);

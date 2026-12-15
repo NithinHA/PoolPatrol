@@ -126,6 +126,8 @@ The bar never jumps. Waves sit at the exact position reached by the preceding co
 
 `ArenaSpawnConfigSO.RewardBudget` holds all reward config. `ArenaDirector.RunRewardDirector()` runs as a parallel coroutine alongside the section loop.
 
+The dropper prefabs come from `ArenaSpawnConfigSO.GemDropperPrefab` / `HeartDropperPrefab`: currently the gem and heart **turtles** (`Turtle_GemCarrier` / `Turtle_HeartCarrier`), which dive away from the player and are unhittable while submerged. Enemies with a spawn sequence (trash, turtles, frog) count toward wave gates from the moment they spawn, even while still emerging.
+
 ### Gem droppers — budget-driven
 
 Goal: deliver exactly `TargetGemDropperCount` gem droppers across the run, spread proportionally by arena progress.

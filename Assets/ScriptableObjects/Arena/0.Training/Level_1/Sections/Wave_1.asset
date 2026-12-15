@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Wave_1
   m_EditorClassIdentifier: Assembly-CSharp::SpawningLogic.WaveSectionSO
   EnemyBucket:
-  - Prefab: {fileID: 9002047774425090281, guid: 1ebd31b783d87ae45a0091eb189399d7, type: 3}
+  - Prefab: {fileID: 3484683324646196112, guid: 3a802613b12de654f980fc31d7db8294, type: 3}
     Weight: 2
   - Prefab: {fileID: 451910388429490016, guid: e037176f071c95a4f86e92d5c18a604c, type: 3}
     Weight: 1
