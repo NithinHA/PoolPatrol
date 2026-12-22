@@ -26,6 +26,9 @@ namespace UI.Shop
 
         [SerializeField] private float m_BackdropFadeDuration = 0.35f;
 
+        [Tooltip("On close, how long the dim holds before fading, so the Goddess sinks against it.")]
+        [SerializeField] private float m_BackdropHideDelay = 0.5f;
+
         [Header("Buttons")]
         [Tooltip("Refresh, close, etc. They pop in after the backdrop starts and shrink away on close.")]
         [SerializeField] private List<RectTransform> m_Buttons = new();
@@ -41,7 +44,7 @@ namespace UI.Shop
         [SerializeField] private int m_GemWalletOpenSortingOrder = 2;
 
         /// <summary>Seconds <see cref="Hide"/> takes to finish.</summary>
-        public float HideDuration => Mathf.Max(m_BackdropFadeDuration, m_ButtonsDuration * 0.7f);
+        public float HideDuration => Mathf.Max(m_BackdropHideDelay + m_BackdropFadeDuration, m_ButtonsDuration * 0.7f);
 
         private Sequence _sequence;
         private int _walletOriginalOrder;
@@ -82,7 +85,7 @@ namespace UI.Shop
             _sequence = DOTween.Sequence().SetUpdate(true);
 
             if (m_Backdrop != null)
-                _sequence.Insert(0f, m_Backdrop.DOFade(0f, m_BackdropFadeDuration).SetEase(Ease.Linear));
+                _sequence.Insert(m_BackdropHideDelay, m_Backdrop.DOFade(0f, m_BackdropFadeDuration).SetEase(Ease.Linear));
 
             foreach (RectTransform button in m_Buttons)
             {

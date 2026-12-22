@@ -13,8 +13,8 @@ namespace DebugTools
     {
         public override string Title => "Gameplay";
 
-        // Long enough that she is effectively there until touched.
-        private const float GODDESS_WINDOW_SECONDS = 600f;
+        // Used only when the level has no goddess config to read the real window from.
+        private const float FALLBACK_GODDESS_WINDOW_SECONDS = 15f;
 
         private readonly List<EnemyController> _spawnables = new();
         private ArenaSpawnConfigSO _spawnablesFor;
@@ -136,13 +136,19 @@ namespace DebugTools
             bool present = encounters.ActiveGoddess != null;
             if (ui.Button(present ? "Goddess is already in the pool" : "Spawn Pool Goddess",
                     !present && director.IsRunning))
-                SpawnGoddess(ui, encounters);
-            ui.Hint("The panel closes so she can surface. Swim into her to open the ability screen.");
+                SpawnGoddess(ui, director, encounters);
+            ui.Hint("The panel closes so she can surface. Swim into her to open the ability screen, or " +
+                    "let her window run out to watch her leave.");
         }
 
-        private static void SpawnGoddess(DebugPanel ui, GoddessEncounterDirector encounters)
+        private static void SpawnGoddess(DebugPanel ui, ArenaDirector director, GoddessEncounterDirector encounters)
         {
-            if (encounters.ForceEncounter(GODDESS_WINDOW_SECONDS) == null)
+            // The level's real availability window, so she leaves exactly as she would in a run.
+            float window = director.Config != null && director.Config.Goddess != null
+                ? director.Config.Goddess.AvailabilityWindow
+                : FALLBACK_GODDESS_WINDOW_SECONDS;
+
+            if (encounters.ForceEncounter(window) == null)
             {
                 ui.Notify("Couldn't spawn the Goddess (already present, or no prefab assigned).");
                 return;

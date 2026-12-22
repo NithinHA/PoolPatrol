@@ -13,20 +13,15 @@ namespace UI.Shop
     ///
     /// The bubble's authored anchored position is its resting spot. Every animation is played on
     /// unscaled time, because the shop freezes the game through <c>Time.timeScale</c>.
+    /// Rotation is reserved for <see cref="PlayDeny"/>, so the wobble never fights the hover.
     /// </summary>
     [RequireComponent(typeof(RectTransform))]
     public class OfferBubble : MonoBehaviour
     {
         [Header("Intro")]
-        [Tooltip("Where the bubble starts, as a blend from the panel centre (0) to its resting spot (1).")]
-        [Range(0f, 1f)]
-        [SerializeField] private float m_IntroStartSpread = 0.25f;
-
-        [Tooltip("Extra drop below that start point, so the bubble visibly floats up into place.")]
-        [SerializeField] private float m_IntroRise = 140f;
-
-        [SerializeField] private float m_IntroStartScale = 0.6f;
-        [SerializeField] private float m_IntroDuration = 0.55f;
+        [Tooltip("Scale the bubble starts at when it leaves the intro origin (the Goddess's hands).")]
+        [SerializeField] private float m_IntroStartScale = 0.15f;
+        [SerializeField] private float m_IntroDuration = 0.6f;
 
         [Header("Hover")]
         [Tooltip("Vertical bob distance while the bubble sits on screen.")]
@@ -43,6 +38,11 @@ namespace UI.Shop
         [SerializeField] private float m_PopSquashDuration = 0.07f;
         [SerializeField] private float m_PopBurstDuration = 0.14f;
         [SerializeField] private float m_PopBurstScale = 1.35f;
+
+        [Header("Deny (unaffordable tap)")]
+        [Tooltip("Peak tilt, in degrees, of the \"can't afford\" wobble.")]
+        [SerializeField] private float m_DenyAngle = 7f;
+        [SerializeField] private float m_DenyDuration = 0.4f;
 
         [Header("Float away (refresh)")]
         [Tooltip("Margin past the top edge of the panel before the bubble counts as gone.")]
@@ -63,7 +63,8 @@ namespace UI.Shop
         private Vector2 _home;
         private bool _initialised;
 
-        private Sequence _sequence;
+        private Tween _sequence;
+        private Tween _deny;
         private Tween _hoverBob;
         private Tween _hoverBreath;
 
@@ -90,32 +91,58 @@ namespace UI.Shop
 
 #region Animations
 
-        /// <summary>Scales up and floats from near the panel centre to the resting spot, then hovers.</summary>
-        public void PlayIntro(float delay)
+        /// <summary>
+        /// Waits <paramref name="delay"/> seconds hidden, then grows out of <paramref name="origin"/>
+        /// (the panel centre when null) and floats to the resting spot, then hovers.
+        /// </summary>
+        /// <remarks>
+        /// The origin is sampled when the bubble actually leaves, not now: the Goddess is still
+        /// rising out of the water while the delay runs.
+        /// </remarks>
+        public void PlayIntro(float delay, Transform origin = null)
         {
             EnsureInitialised();
             Kill();
 
-            // Work out the centre offset from the resting spot so this holds for any anchor setup.
-            _rect.anchoredPosition = _home;
-            Vector2 toCentre = ParentCentre() - (Vector2)_rect.localPosition;
-            Vector2 start = _home + toCentre * (1f - m_IntroStartSpread) + Vector2.down * m_IntroRise;
-
-            _rect.anchoredPosition = start;
             _rect.localScale = Vector3.one * m_IntroStartScale;
             _group.alpha = 0f;
             _group.blocksRaycasts = false;
 
+            _sequence = DOVirtual.DelayedCall(delay, () => FloatInFrom(origin), ignoreTimeScale: true);
+        }
+
+        private void FloatInFrom(Transform origin)
+        {
+            _rect.anchoredPosition = _home;
+            Vector2 start = origin != null && _rect.parent != null
+                ? (Vector2)_rect.parent.InverseTransformPoint(origin.position)
+                : ParentCentre();
+
+            // Same offset trick as before, so it holds for any anchor setup.
+            _rect.anchoredPosition = _home + (start - (Vector2)_rect.localPosition);
+
             _sequence = DOTween.Sequence().SetUpdate(true)
-                .AppendInterval(delay)
                 .Append(_rect.DOAnchorPos(_home, m_IntroDuration).SetEase(Ease.OutCubic))
                 .Join(_rect.DOScale(1f, m_IntroDuration).SetEase(Ease.OutBack))
-                .Join(_group.DOFade(1f, m_IntroDuration * 0.4f).SetEase(Ease.OutQuad))
+                // Condenses as it rises, so it is still faint while it crosses the Goddess.
+                .Join(_group.DOFade(1f, m_IntroDuration * 0.5f).SetEase(Ease.InQuad))
                 .OnComplete(() =>
                 {
                     _group.blocksRaycasts = true;
                     StartHover();
                 });
+        }
+
+        /// <summary>"Can't afford that" wobble. Leaves position and scale alone, so it layers over the hover.</summary>
+        public void PlayDeny()
+        {
+            EnsureInitialised();
+            _deny?.Kill();
+            _rect.localRotation = Quaternion.identity;
+
+            _deny = _rect.DOPunchRotation(new Vector3(0f, 0f, m_DenyAngle), m_DenyDuration, 9, 0.6f)
+                .SetUpdate(true)
+                .OnKill(() => _rect.localRotation = Quaternion.identity);
         }
 
         /// <summary>Quick squash, then bursts outward while fading. Invokes the callback once gone.</summary>
@@ -171,6 +198,7 @@ namespace UI.Shop
             Kill();
             _rect.anchoredPosition = _home;
             _rect.localScale = Vector3.one;
+            _rect.localRotation = Quaternion.identity;
             _group.alpha = 1f;
             _group.blocksRaycasts = true;
         }
@@ -209,9 +237,11 @@ namespace UI.Shop
         private void Kill()
         {
             _sequence?.Kill();
+            _deny?.Kill();
             _hoverBob?.Kill();
             _hoverBreath?.Kill();
             _sequence = null;
+            _deny = null;
             _hoverBob = null;
             _hoverBreath = null;
         }

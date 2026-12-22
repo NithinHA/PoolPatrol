@@ -231,8 +231,6 @@ namespace Abilities.Goddess
 
         private void OnGoddessTouched(PoolGoddess goddess)
         {
-            goddess.EnterShop();
-
             if (m_ShopUI == null)
             {
                 Debug.LogError("[GoddessEncounterDirector] No AbilityShopUI assigned - nothing to open.");

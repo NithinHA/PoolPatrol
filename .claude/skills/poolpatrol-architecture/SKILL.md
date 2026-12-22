@@ -1,6 +1,6 @@
 ---
 name: poolpatrol-architecture
-description: Overview of the PoolPatrol Unity project — architecture map, coding conventions, namespaces, and where each system lives. Use this FIRST when working anywhere in this repo, when unsure where code belongs, or to route to a more specific skill (add-enemy-type, add-weapon, add-poolable-item, add-game-service, enemy-spawning).
+description: Overview of the PoolPatrol Unity project — architecture map, coding conventions, namespaces, and where each system lives. Use this FIRST when working anywhere in this repo, when unsure where code belongs, or to route to a more specific skill (add-enemy-type, add-weapon, add-poolable-item, add-game-service, enemy-spawning, play-testing).
 ---
 
 # PoolPatrol architecture & conventions

@@ -1,5 +1,6 @@
 using System;
 using Abilities;
+using DG.Tweening;
 using PTL.Framework.Services;
 using TMPro;
 using UnityEngine;
@@ -58,11 +59,15 @@ namespace UI.Shop
         [Tooltip("Price colour when the player cannot afford the offer.")]
         [SerializeField] private Color m_UnaffordableColor = new(0.9f, 0.35f, 0.35f);
 
+        [Tooltip("Price colour at the peak of the \"can't afford\" flash.")]
+        [SerializeField] private Color m_DenyFlashColor = new(1f, 0.15f, 0.15f);
+
         private Color _affordableColor = Color.white;
         private Action<AbilityOfferCard> _onClicked;
         private bool _priceColorCaptured;
         private Sprite _affordableSprite;
         private Sprite _unaffordableSprite;
+        private Sequence _priceFlash;
 
         /// <summary>The offer this card is showing. Only meaningful while <see cref="IsBound"/>.</summary>
         public AbilityOffer Offer { get; private set; }
@@ -86,6 +91,8 @@ namespace UI.Shop
                 _priceColorCaptured = true;
             }
         }
+
+        private void OnDisable() => StopPriceFlash();
 
         private void OnDestroy()
         {
@@ -148,8 +155,8 @@ namespace UI.Shop
         }
 
         /// <summary>
-        /// Disables the button, reddens the price and darkens the bubble when the player cannot
-        /// currently afford it.
+        /// Reddens the price and darkens the bubble when the player cannot currently afford it.
+        /// The button stays interactable so a tap can still answer with <see cref="FlashPrice"/>.
         /// </summary>
         public void SetAffordable(bool affordable)
         {
@@ -157,14 +164,41 @@ namespace UI.Shop
                 return;
 
             if (m_Button != null)
-                m_Button.interactable = affordable;
+                m_Button.interactable = true;
 
+            StopPriceFlash();
             if (m_PriceText != null)
                 m_PriceText.color = affordable ? _affordableColor : m_UnaffordableColor;
 
             Sprite bubble = affordable ? _affordableSprite : _unaffordableSprite;
             if (m_Bubble != null && bubble != null)
                 m_Bubble.sprite = bubble;
+        }
+
+        /// <summary>Pulses the price red — the "you can't afford this" answer to a tap.</summary>
+        public void FlashPrice()
+        {
+            if (m_PriceText == null)
+                return;
+
+            StopPriceFlash();
+            RectTransform price = m_PriceText.rectTransform;
+
+            _priceFlash = DOTween.Sequence().SetUpdate(true)
+                .Append(DOTween.To(() => m_PriceText.color, c => m_PriceText.color = c, m_DenyFlashColor, 0.08f))
+                .Join(price.DOPunchScale(Vector3.one * 0.3f, 0.35f, 6, 0.5f))
+                .Insert(0.12f, DOTween.To(() => m_PriceText.color, c => m_PriceText.color = c, m_UnaffordableColor, 0.25f));
+        }
+
+        private void StopPriceFlash()
+        {
+            if (_priceFlash == null)
+                return;
+
+            _priceFlash.Kill();
+            _priceFlash = null;
+            if (m_PriceText != null)
+                m_PriceText.rectTransform.localScale = Vector3.one;
         }
 
         /// <summary>Locks the card after a successful purchase (doc §15 — it cannot be bought twice).</summary>

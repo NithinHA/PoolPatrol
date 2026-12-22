@@ -27,8 +27,10 @@ namespace UI.Shop
     /// </list>
     ///
     /// Presentation is split out: each card's <see cref="OfferBubble"/> moves it,
-    /// <see cref="AbilityShopChrome"/> handles the backdrop, buttons and gem wallet, and
-    /// <see cref="GoddessShopkeeper"/> drives the NPC. This class only decides <i>when</i>.
+    /// <see cref="AbilityShopChrome"/> handles the backdrop, buttons and gem wallet,
+    /// <see cref="GoddessShopkeeper"/> drives the NPC, <see cref="OfferLightBeams"/> links her to the
+    /// bubbles and <see cref="ShopSparkle"/> carries a purchase into her hands. This class only
+    /// decides <i>when</i>.
     ///
     /// The cards are fixed scene objects reused across visits and refreshes — a bubble that "leaves"
     /// is deactivated and rebound, never destroyed.
@@ -73,7 +75,15 @@ namespace UI.Shop
         [Tooltip("The Goddess NPC. Falls back to one under Root.")]
         [SerializeField] private GoddessShopkeeper m_Goddess;
 
-        [Tooltip("Delay before the first bubble floats in.")]
+        [Tooltip("Optional. Light rays from the Goddess to each bubble.")]
+        [SerializeField] private OfferLightBeams m_Beams;
+
+        [Tooltip("Optional. Template for the mote that flies from a bought bubble to the Goddess. " +
+                 "Cloned when purchases overlap.")]
+        [SerializeField] private ShopSparkle m_Sparkle;
+
+        [Tooltip("Delay before the first bubble floats in: after a refresh, and after the Goddess " +
+                 "has surfaced when the shop opens.")]
         [SerializeField] private float m_FirstBubbleDelay = 0.15f;
 
         [Tooltip("Delay between consecutive bubbles floating in.")]
@@ -87,6 +97,7 @@ namespace UI.Shop
 
         private readonly List<AbilityDefinition> _lastOfferedDefinitions = new();
         private readonly List<OfferBubble> _bubbles = new();
+        private readonly List<ShopSparkle> _sparkles = new();
 
         private IAbilityService _abilities;
         private IEconomyService _economy;
@@ -158,6 +169,12 @@ namespace UI.Shop
                 _bubbles.Add(bubble);
             }
 
+            if (m_Beams != null && m_Goddess != null)
+                m_Beams.Bind(m_Goddess.FocusPoint, m_Cards);
+
+            if (m_Sparkle != null)
+                _sparkles.Add(m_Sparkle);
+
             ResolveServices();
             if (m_Chrome != null) m_Chrome.ResetHidden();
             m_Root.SetActive(false);
@@ -208,7 +225,7 @@ namespace UI.Shop
             if (m_Goddess != null) m_Goddess.PlayEnter();
 
             GenerateOffers(excludeCurrent: false);
-            PlayBubblesIn();
+            PlayBubblesIn(m_FirstBubbleDelay + (m_Goddess != null ? m_Goddess.EnterDuration : 0f));
             RefreshWallet();
             RefreshRefreshButton();
         }
@@ -357,16 +374,28 @@ namespace UI.Shop
             if (_swapping || _closing)
                 return;
 
-            if (_abilities == null || !_abilities.TryPurchase(card.Offer))
+            if (_abilities == null)
                 return;
+
+            OfferBubble bubble = BubbleFor(card);
+            if (!_abilities.TryPurchase(card.Offer))
+            {
+                // Unaffordable cards stay tappable just to say so.
+                if (bubble != null) bubble.PlayDeny();
+                card.FlashPrice();
+                return;
+            }
 
             // Purchase already took effect: gems spent, modifiers applied through RunModifierService,
             // instant effects fired. All that is left is to reflect it in the panel.
             card.MarkSold();
             OnPurchased?.Invoke(card.Offer.Definition, card.Offer.Level);
-            if (m_Goddess != null) m_Goddess.PlayGrant();
+            if (m_Goddess != null)
+            {
+                m_Goddess.PlayGrant();
+                PlaySparkle(card.transform.position, m_Goddess.FocusPoint.position);
+            }
 
-            OfferBubble bubble = BubbleFor(card);
             if (bubble != null)
                 bubble.PlayPop(card.Clear);
             else
@@ -409,7 +438,7 @@ namespace UI.Shop
                 _swapping = false;
 
                 GenerateOffers(excludeCurrent: true);
-                PlayBubblesIn();
+                PlayBubblesIn(m_FirstBubbleDelay);
                 RefreshRefreshButton();
             }, ignoreTimeScale: true);
 
@@ -417,18 +446,38 @@ namespace UI.Shop
             RefreshRefreshButton();
         }
 
-        /// <summary>Floats every bound card in from the centre, one after another.</summary>
-        private void PlayBubblesIn()
+        /// <summary>
+        /// Floats every bound card out of the Goddess's hands (the panel centre without her), one
+        /// after another.
+        /// </summary>
+        private void PlayBubblesIn(float firstDelay)
         {
-            float delay = m_FirstBubbleDelay;
+            Transform origin = m_Goddess != null ? m_Goddess.FocusPoint : null;
+            float delay = firstDelay;
             for (int i = 0; i < m_Cards.Count; i++)
             {
                 if (!IsCardVisible(i))
                     continue;
 
-                _bubbles[i].PlayIntro(delay);
+                _bubbles[i].PlayIntro(delay, origin);
                 delay += m_BubbleStagger;
             }
+        }
+
+        /// <summary>Sends a sparkle along, cloning the template when every instance is mid-flight.</summary>
+        private void PlaySparkle(Vector3 from, Vector3 to)
+        {
+            if (m_Sparkle == null)
+                return;
+
+            ShopSparkle sparkle = _sparkles.Find(s => !s.IsBusy);
+            if (sparkle == null)
+            {
+                sparkle = Instantiate(m_Sparkle, m_Sparkle.transform.parent);
+                _sparkles.Add(sparkle);
+            }
+
+            sparkle.Fly(from, to);
         }
 
 #endregion

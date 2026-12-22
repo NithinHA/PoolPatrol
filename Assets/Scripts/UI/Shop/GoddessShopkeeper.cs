@@ -10,6 +10,9 @@ namespace UI.Shop
     /// <see cref="Animator"/> so <see cref="AbilityShopUI"/> can say "arrive", "grant", "leave"
     /// without knowing state or trigger names.
     ///
+    /// The clips drive the whole rig: the body and water sprites, and the stage that slides the
+    /// pair up from below the screen on entry and back down on exit.
+    ///
     /// The animator is switched to unscaled time on Awake: the shop freezes the game through
     /// <c>Time.timeScale</c>, and a Normal-mode animator would never leave its first frame.
     /// </summary>
@@ -17,11 +20,27 @@ namespace UI.Shop
     public class GoddessShopkeeper : MonoBehaviour
     {
         [Header("States")]
-        [Tooltip("Played from the first frame every time the shop opens.")]
-        [SerializeField] private string m_EnterState = "entry_anim";
+        [Tooltip("Played from the first frame every time the shop opens. Its clip must share the " +
+                 "state's name: the shop reads the clip length to know when she has surfaced.")]
+        [SerializeField] private string m_EnterState = "goddess_entry";
 
         [Tooltip("The leave clip. Close waits for it to finish before hiding the shop.")]
-        [SerializeField] private string m_ExitState = "exit_anim";
+        [SerializeField] private string m_ExitState = "goddess_exit";
+
+        [Header("Anchors")]
+        [Tooltip("Chest-height point on the body: bubbles emerge from it, the purchase sparkle " +
+                 "lands in it and the light beams start behind it.")]
+        [SerializeField] private Transform m_FocusPoint;
+
+        [Tooltip("Water-line point the splash bursts from when she surfaces or dives.")]
+        [SerializeField] private Transform m_SplashPoint;
+
+        [Header("Effects (fired from animation events)")]
+        [Tooltip("Droplets thrown up where she breaks the surface. Event: AnimSplash.")]
+        [SerializeField] private ShopParticleBurst m_Splash;
+
+        [Tooltip("Sparkles sprayed from her hands on the grant burst. Event: AnimGrantBurst.")]
+        [SerializeField] private ShopParticleBurst m_GrantSpray;
 
         [Header("Triggers")]
         [SerializeField] private string m_GrantTrigger = "ability_grant";
@@ -38,6 +57,29 @@ namespace UI.Shop
         private Animator _animator;
         private Coroutine _exitRoutine;
         private bool _initialised;
+
+        /// <summary>Where bubbles come from and sparkles go. Falls back to this transform.</summary>
+        public Transform FocusPoint => m_FocusPoint != null ? m_FocusPoint : transform;
+
+        /// <summary>Seconds from <see cref="PlayEnter"/> until she has fully surfaced.</summary>
+        public float EnterDuration
+        {
+            get
+            {
+                EnsureInitialised();
+                RuntimeAnimatorController controller = _animator.runtimeAnimatorController;
+                if (controller == null)
+                    return 0f;
+
+                foreach (AnimationClip clip in controller.animationClips)
+                {
+                    if (clip.name == m_EnterState)
+                        return clip.length;
+                }
+
+                return 0f;
+            }
+        }
 
         private void Awake() => EnsureInitialised();
 
@@ -118,6 +160,20 @@ namespace UI.Shop
 
             _exitRoutine = null;
             onFinished?.Invoke();
+        }
+
+        /// <summary>Animation event on the entry and exit clips.</summary>
+        public void AnimSplash()
+        {
+            if (m_Splash != null)
+                m_Splash.Play((m_SplashPoint != null ? m_SplashPoint : transform).position);
+        }
+
+        /// <summary>Animation event on the grant clip's burst frame.</summary>
+        public void AnimGrantBurst()
+        {
+            if (m_GrantSpray != null)
+                m_GrantSpray.Play(FocusPoint.position);
         }
 
         private void Fire(string trigger)
