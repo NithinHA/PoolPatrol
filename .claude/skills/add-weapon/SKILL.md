@@ -29,9 +29,13 @@ own folder e.g. `HandGun/`, `Shotgun/`) plus controllers in `Assets/Scripts/Weap
 - **`WeaponAttack`** — a callback object returned per shot: `OnHitSuccess(Vector3 hitPos)`,
   `OnHitFail()`, `OnAttackComplete()`, plus `Clear()`. The bullet raises these; the controller
   subscribes to feed combo logic, VFX, and the crosshair. This is how hits flow back — do not poll.
-- **`ProjectileIndicatorBase`** — abstract aim preview. `Show(bool canShoot)`, `Hide()`,
-  `UpdateAim(origin, direction, range)`, `UpdateColor(canShoot)`. Firing is **on release**: the
-  controller shows/updates the indicator during hold and fires in `OnFireRelease`.
+- **`ProjectileIndicatorBase`** — abstract aim preview, in the outlined "toy dashes" style. The controller
+  calls `Show(canShoot)`, `UpdateAim(in AimContext, range)` every frame of the hold, `UpdateColor` and
+  `Hide()`. Subclasses only implement `Draw(IndicatorMesh, in AimContext, range)`: fill `_targets` with
+  the enemies that will be hit, take the colour from `ResolveColor()`, then add shapes in world space
+  (`DashedLine`, `DashedCircle`, `Arc`, `Sector`, `Rounded`...). The base brackets the targets.
+  Range is measured from the shooter, not the muzzle: use `DistanceToRangeEdge` for shots that leave the
+  fire point. Firing is **on release** (`OnFireRelease`). The always-on ring is `WeaponRangeIndicator`.
 - **`IComboWeapon`** — optional interface for combo reactivity: `OnComboLevelChanged(ComboLevel)` for
   passive stat changes, and `PerformComboHitEffect(hitPosition, currentLevel)` for per-hit effects
   (AoE explosions, chaining). See `WeaponHandGun` for a full example (radius damage + pooled explosion
@@ -58,7 +62,7 @@ direction:
 - **`AimContext`** (origin, fire point, pointer, `IsHold`) is what the controller passes now. Override
   `WeaponBase.FireWeapon(in AimContext, …)`, `IsOutOfRange(in AimContext)` (crosshair turns red) and
   `ResolveAimPoint(in AimContext)` (crosshair snaps there on fire). Indicators override
-  `ProjectileIndicatorBase.UpdateAim(in AimContext, range)`. Direction-only weapons need none of this.
+  `ProjectileIndicatorBase.Draw`. Direction-only weapons need none of this.
   `PlayerController.LastReleaseWasHold` tells a tap from a tap-and-hold.
 - **Multi-stage attacks** (`GrenadeVolley`): resolve the `WeaponAttack` (OnHitSuccess/OnHitFail →
   OnAttackComplete → Clear) only when the *whole* chain is done, and call `attack.EndKillBatch()` after

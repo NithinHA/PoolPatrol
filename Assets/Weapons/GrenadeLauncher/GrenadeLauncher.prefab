@@ -66,6 +66,8 @@ MonoBehaviour:
   m_ShowRangeWhileAiming: 1
   m_GrenadePrefab: {fileID: 6181044035652527372, guid: 5974bff82bd5f9e4c9c459642b0706c0, type: 3}
   m_MuzzleFlash: {fileID: 0}
+  m_GrenadePrewarm: 5
+  m_GrenadePoolMax: 10
   m_Cannonball:
     Arc:
       ApexHeightPerUnit: 0.3
@@ -170,6 +172,9 @@ MonoBehaviour:
   m_KeepChainOnScreen: 1
   m_ScreenMargin: 0.6
   m_ComboCreditPerKill: 0
+  m_HitMask:
+    serializedVersion: 2
+    m_Bits: 264
   m_SpawnExplosionVfx: 1
   m_ExplosionVfx: 3
   m_VfxScalePerRadius: 1
@@ -180,6 +185,25 @@ MonoBehaviour:
   m_ShakeAmplitudePerKill: 0.5
   m_ChainShakeMultiplier: 0.6
   m_CannonHitShake: 0.6
+--- !u!114 &7310000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51850002522157420}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 640c5e59b8b945f98f1b4779b43c631e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Gfx: {fileID: 7393332015778494178}
+  m_GripPoint: {x: -0.24, y: -0.12}
+  m_Kick: 0.24
+  m_KickTilt: 18
+  m_ReloadDip: 22
+  m_ReloadPull: 0.05
+  m_Pump: 0.08
 --- !u!1 &331585035067650943
 GameObject:
   m_ObjectHideFlags: 0
@@ -256,34 +280,34 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Weapon.GrenadeTrajectoryIndicator
   m_EnableColor: {r: 1, g: 1, b: 1, a: 1}
-  m_DisableColor: {r: 1, g: 0, b: 0, a: 1}
-  m_HighlightColor: {r: 0.9882353, g: 1, b: 0.7411765, a: 1}
-  m_Launcher: {fileID: 3891251986962326125}
+  m_DisableColor: {r: 1, g: 0.42, b: 0.37, a: 1}
+  m_HighlightColor: {r: 1, g: 0.88, b: 0.29, a: 1}
+  m_Material: {fileID: 2100000, guid: 62a9df009576f5f448307de998e7991f, type: 2}
+  m_OutlineColor: {r: 0.04, g: 0.21, b: 0.38, a: 0.85}
+  m_OutlineWidth: 0.07
   m_SortingLayerName: Default
   m_SortingOrder: 20
-  m_DotSprite: {fileID: 0}
-  m_DotSize: 0.18
-  m_DotSpacing: 0.5
-  m_DotsScaleWithHeight: 1
+  m_EnemyLayerMask:
+    serializedVersion: 2
+    m_Bits: 256
+  m_BracketMinSize: 0.85
+  m_Launcher: {fileID: 3891251986962326125}
+  m_DotSize: 0.23
+  m_DotSpacing: 0.55
   m_MarchSpeed: 1.5
-  m_EndFade: 0.12
-  m_MaxDots: 64
-  m_RingDotSprite: {fileID: 0}
-  m_RingDotCount: 30
-  m_MinRingDots: 8
-  m_RingDotSpacing: 0.42
-  m_RingDotSize: 0.13
-  m_RingSpinSpeed: 25
-  m_MarkerSprite: {fileID: 0}
-  m_MarkerSize: 0.55
+  m_EndFade: 0.1
+  m_ShadowColor: {r: 0.03, g: 0.2, b: 0.4, a: 0.32}
+  m_RingWidth: 0.14
+  m_RingDashSpacing: 0.66
+  m_RingSpinSpeed: 0.4
+  m_FillAlpha: 0.32
+  m_FullChargeRingAlpha: 0.65
+  m_MarkerSize: 0.2
   m_MarkerPulse: {x: 0.12, y: 6}
   m_ReadyColor: {r: 1, g: 0.55, b: 0.15, a: 1}
   m_ReadyPopScale: 0.8
   m_ReadyPopDuration: 0.28
-  m_ReadySizeMultiplier: 1.2
-  m_EnemyLayerMask:
-    serializedVersion: 2
-    m_Bits: 256
+  m_ReadySizeMultiplier: 1.35
 --- !u!1 &8771961768059703069
 GameObject:
   m_ObjectHideFlags: 0
@@ -309,7 +333,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8771961768059703069}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.38268343, w: 0.92387953}
+  m_LocalRotation: {x: 0, y: 0, z: 0.38268343, w: 0.9238795}
   m_LocalPosition: {x: -0.14, y: 0, z: 0}
   m_LocalScale: {x: -0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
@@ -373,25 +397,6 @@ SpriteRenderer:
   m_Size: {x: 10.24, y: 10.24}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!114 &7310000000000000002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 51850002522157420}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 640c5e59b8b945f98f1b4779b43c631e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Gfx: {fileID: 7393332015778494178}
-  m_GripPoint: {x: -0.24, y: -0.12}
-  m_Kick: 0.24
-  m_KickTilt: 18
-  m_ReloadDip: 22
-  m_ReloadPull: 0.05
-  m_Pump: 0.08

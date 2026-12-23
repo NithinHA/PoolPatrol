@@ -10,14 +10,10 @@ namespace Weapon
     {
         private const int Size = 64;
 
-        private static Sprite _disc;
         private static Sprite _softDisc;
         private static Sprite _ring;
         private static Sprite _grenade;
         private static Sprite _scorch;
-
-        /// <summary>Solid anti-aliased disc.</summary>
-        public static Sprite Disc => _disc ??= Build("Disc", (d, _, _) => Edge(d, 1f));
 
         /// <summary>Disc with a solid core and a soft rim, for ground shadows that still read over busy water.</summary>
         public static Sprite SoftDisc => _softDisc ??= Build("SoftDisc", (d, _, _) =>

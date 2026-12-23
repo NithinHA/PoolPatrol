@@ -156,6 +156,9 @@ namespace Weapon
         /// </summary>
         public virtual Vector2 ResolveAimPoint(in AimContext aim) => aim.Pointer;
 
+        /// <summary>Extra enemies a player's bullet passes through right now, for the aim preview.</summary>
+        public int PlayerPierceCount => BuildBulletTraits(BulletSource.Player).Pierces;
+
         /// <summary>
         /// Translates the run-modifier flag state into per-bullet behaviour. Only the player's
         /// shots are upgraded — enemy fire ignores the player's abilities.

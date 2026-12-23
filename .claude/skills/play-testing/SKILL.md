@@ -11,14 +11,10 @@ Observed with Unity CLI `1.0.0-beta.8` and `com.unity.pipeline`, on Windows. Re-
 
 Play mode writes **real PlayerPrefs** (`Economy_Coins`, `Arena_{a}_Level_{l}`, `_BestScore`, `_BestStreak`, `Loadout_*`, `Shop_Txn_*`, training flags). Snapshot them before testing and restore them after.
 
-Editor prefs live in `HKCU\Software\Unity\UnityEditor\PullTheLeverGames\Pool Patrol`. From Git Bash:
+Editor prefs live in `HKCU\Software\Unity\UnityEditor\PullTheLeverGames\Pool Patrol`.
 
-```bash
-MSYS_NO_PATHCONV=1 reg export "HKCU\Software\Unity\UnityEditor\PullTheLeverGames\Pool Patrol" <backup.reg> /y
-```
-
-- **Restoring the registry alone is not enough.** The Editor caches PlayerPrefs in memory and later flushes the test values. Restore through an eval: `PlayerPrefs.DeleteAll()`, then `Set*` every backed-up key, then `Save()`.
-- Decoding the export: value names carry a `_h<hash>` suffix to strip; strings are `hex:` UTF-8 with a trailing NUL; floats are `hex(4)` QWORD doubles.
+- **Snapshot from inside the Editor, never with `reg export`.** In the Claude desktop app, `reg.exe` reads the app's own private, outdated copy of HKCU, so restoring from it overwrites the real save with old values. In an eval, list the names with `Microsoft.Win32.Registry.CurrentUser.OpenSubKey(...).GetValueNames()` (strip the `_h<hash>` suffix), read each value with `PlayerPrefs.Get*`, and write them to a file outside the repo.
+- Restore through an eval too, and only the game's own keys that changed. **List the differences before writing**: a change your test can't explain means the snapshot is wrong, so stop.
 - Re-check values with `PlayerPrefs.Get*` after **every** play session, not just the registry. In-memory values can drift without being saved.
 - List the registry value names to find and clean up `Shop_Txn_*` keys after shop tests.
 
