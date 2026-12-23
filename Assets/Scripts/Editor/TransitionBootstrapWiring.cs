@@ -34,7 +34,7 @@ namespace PoolPatrol.Editor
 
             SetRef(applier, "m_FloatieBody", playerVariants.Find("DefaultFloatie/GfxParent/Gfx")?.GetComponent<SpriteRenderer>());
             SetRef(applier, "m_FloatieReflection", playerVariants.Find("DefaultFloatie/GfxParent/Reflection")?.GetComponent<SpriteRenderer>());
-            SetRef(applier, "m_CharacterHead", playerVariants.Find("Player/Body/Head_sprite")?.GetComponent<SpriteRenderer>());
+            SetRef(applier, "m_CharacterHead", playerVariants.Find("Player/Body/Head_sprite")?.GetComponent<Player.Head.CharacterHead>());
             var weaponController = playerVariants.Find("Player/WeaponHolder")?.GetComponent<Weapon.PlayerWeaponController>();
             SetRef(applier, "m_WeaponController", weaponController);
             if (bg != null)

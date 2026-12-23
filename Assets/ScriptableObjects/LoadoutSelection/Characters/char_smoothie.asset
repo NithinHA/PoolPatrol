@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea925ee18fe2cdc4cb6554c2c3a0347a, type: 3}
+  m_Name: char_smoothie
+  m_EditorClassIdentifier: Assembly-CSharp::Loadout.CharacterDefinitionSO
+  Id: char_smoothie
+  DisplayName: Smoothie
+  Icon: {fileID: 21300000, guid: e3984fb1cbae3a34cb50eb007d2388dd, type: 3}
+  Unlock: 1
+  CoinPrice: 300
+  ArenaIndex: 0
+  LevelIndex: 0
+  IapProductId: 
+  IapFallbackPrice: "\u20B930"
+  HeadSprite: {fileID: 208616246, guid: b5bffb50fc352704b92fd2d555a4b5fc, type: 3}
+  ShowEyes: 1
+  EyesOffset: {x: 0.04, y: -0.36}
+  EyesTilt: 0
+  EyesScale: 1.15
+  EyeSetOverride: {fileID: 0}

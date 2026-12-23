@@ -1,4 +1,5 @@
 using DG.Tweening;
+using Loadout;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,7 +16,7 @@ namespace UI.Menu
         [Tooltip("The group that bobs and squashes (holds floatie/head/weapon).")]
         [SerializeField] private RectTransform m_AnimateRoot;
         [SerializeField] private Image m_FloatieImage;
-        [SerializeField] private Image m_HeadImage;
+        [SerializeField] private CharacterHeadUI m_Head;
         [SerializeField] private Image m_WeaponImage;
 
         [Header("Idle bob")]
@@ -82,7 +83,11 @@ namespace UI.Menu
         }
 
         public void SetFloatie(Sprite sprite) => SetSprite(m_FloatieImage, sprite);
-        public void SetCharacter(Sprite sprite) => SetSprite(m_HeadImage, sprite);
+        public void SetCharacter(CharacterDefinitionSO character)
+        {
+            if (m_Head != null) m_Head.Show(character);
+        }
+
         public void SetWeapon(Sprite sprite) => SetSprite(m_WeaponImage, sprite);
 
         private static void SetSprite(Image image, Sprite sprite)

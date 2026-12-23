@@ -1,3 +1,4 @@
+using Player.Head;
 using PTL.Framework;
 using PTL.Framework.Services;
 using UnityEngine;
@@ -6,8 +7,8 @@ using Weapon;
 namespace Loadout
 {
     /// <summary>
-    /// Dresses the Game scene from the player's saved loadout: swaps the floatie and character head
-    /// sprites, and equips the chosen weapon. Reads <see cref="ILoadoutService"/> on
+    /// Dresses the Game scene from the player's saved loadout: swaps the floatie sprite, dresses the
+    /// character head, and equips the chosen weapon. Reads <see cref="ILoadoutService"/> on
     /// Start. Every reference is optional so the scene degrades gracefully if art is still placeholder.
     /// </summary>
     public class LoadoutApplier : MonoBehaviour
@@ -17,7 +18,7 @@ namespace Loadout
         [SerializeField] private SpriteRenderer m_FloatieReflection;
 
         [Header("Character")]
-        [SerializeField] private SpriteRenderer m_CharacterHead;
+        [SerializeField] private CharacterHead m_CharacterHead;
         [Tooltip("Optional mirrored head renderer used by the water reflection.")]
         [SerializeField] private SpriteRenderer m_CharacterHeadReflection;
 
@@ -54,7 +55,7 @@ namespace Loadout
         {
             if (character == null || character.HeadSprite == null) return;
 
-            if (m_CharacterHead != null) m_CharacterHead.sprite = character.HeadSprite;
+            if (m_CharacterHead != null) m_CharacterHead.Apply(character);
             if (m_CharacterHeadReflection != null) m_CharacterHeadReflection.sprite = character.HeadSprite;
         }
 

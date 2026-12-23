@@ -1,0 +1,457 @@
+fileFormatVersion: 2
+guid: b5bffb50fc352704b92fd2d555a4b5fc
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2306771209830591645
+    second: Chibi Character Headwear Icon Sheet_0
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 0
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 175
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: head_classic
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 384
+        width: 293
+        height: 296
+      alignment: 9
+      pivot: {x: 0.51877135, y: 0.47297296}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15cbdf1650a008242b818b1924428996
+      internalID: -1759758912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: head_spiky
+      rect:
+        serializedVersion: 2
+        x: 374
+        y: 383
+        width: 293
+        height: 297
+      alignment: 9
+      pivot: {x: 0.5324232, y: 0.47138047}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a804f69dc81f87649862602b1f320995
+      internalID: 1877542594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: head_bun
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 382
+        width: 261
+        height: 321
+      alignment: 9
+      pivot: {x: 0.5019157, y: 0.43613708}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a964abb57eb388a44bdbbdb25636b7c6
+      internalID: 1839611172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: head_wavy
+      rect:
+        serializedVersion: 2
+        x: 968
+        y: 384
+        width: 304
+        height: 271
+      alignment: 9
+      pivot: {x: 0.53289473, y: 0.51660514}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60f9dbcaa0db4af4cb349b1acc8f9301
+      internalID: 1003716580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: head_cap_blue
+      rect:
+        serializedVersion: 2
+        x: 1273
+        y: 384
+        width: 281
+        height: 278
+      alignment: 9
+      pivot: {x: 0.5480427, y: 0.50359714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c8e05e4c3fa3f64682cbe5efb7f4ee8
+      internalID: -150471497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: head_cap_pink
+      rect:
+        serializedVersion: 2
+        x: 1559
+        y: 383
+        width: 292
+        height: 278
+      alignment: 9
+      pivot: {x: 0.5376712, y: 0.50359714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0657d20572507e4b9afada040ba653e
+      internalID: 1184524561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: head_snorkel
+      rect:
+        serializedVersion: 2
+        x: 1865
+        y: 383
+        width: 264
+        height: 297
+      alignment: 9
+      pivot: {x: 0.5416667, y: 0.47138047}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0dcb3372582dcbe42821052056f15970
+      internalID: 457587730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: head_sunglasses
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 49
+        width: 274
+        height: 284
+      alignment: 9
+      pivot: {x: 0.50729924, y: 0.49295774}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8663b693f59f0fc42b836a09e52cc924
+      internalID: 1286666651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: head_blonde
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 49
+        width: 287
+        height: 284
+      alignment: 9
+      pivot: {x: 0.5121951, y: 0.49295774}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82dc170c0a717124f96bb9a76a875e6e
+      internalID: 943555853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: head_bald
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 48
+        width: 265
+        height: 252
+      alignment: 9
+      pivot: {x: 0.5018868, y: 0.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7fb5f60f8550e434f97b3b59e3dbe594
+      internalID: 208616246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: head_bandana
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 49
+        width: 301
+        height: 291
+      alignment: 9
+      pivot: {x: 0.551495, y: 0.48109967}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 373bfcdf8d14d2a45a96472e9089d484
+      internalID: -1131920857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: head_captain
+      rect:
+        serializedVersion: 2
+        x: 1215
+        y: 49
+        width: 279
+        height: 291
+      alignment: 9
+      pivot: {x: 0.5555556, y: 0.48109967}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0bcaaf4488cbd4743b7338c9f8fda4bc
+      internalID: -998204000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: head_sunhat
+      rect:
+        serializedVersion: 2
+        x: 1502
+        y: 51
+        width: 343
+        height: 281
+      alignment: 9
+      pivot: {x: 0.5335277, y: 0.49822065}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d62083027f03d341a9f6d56f7c5ab56
+      internalID: -1406459695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: head_headphones
+      rect:
+        serializedVersion: 2
+        x: 1846
+        y: 53
+        width: 295
+        height: 275
+      alignment: 9
+      pivot: {x: 0.50508475, y: 0.5090909}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c31c4bb8e016ff847bbe27c9106870f9
+      internalID: -2099841208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 816b39ff53ff87f4bbf76858da367795
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      head_bald: 208616246
+      head_bandana: -1131920857
+      head_blonde: 943555853
+      head_bun: 1839611172
+      head_cap_blue: -150471497
+      head_cap_pink: 1184524561
+      head_captain: -998204000
+      head_classic: -1759758912
+      head_headphones: -2099841208
+      head_snorkel: 457587730
+      head_spiky: 1877542594
+      head_sunglasses: 1286666651
+      head_sunhat: -1406459695
+      head_wavy: 1003716580
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -14,10 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Loadout.CharacterDefinitionSO
   Id: char_captain
   DisplayName: Captain
-  Icon: {fileID: -326805365, guid: f0c11a036c9b449868dc429022a8eb43, type: 3}
+  Icon: {fileID: 21300000, guid: ac5dfe132b282fd45add2e3977b96780, type: 3}
   Unlock: 3
   CoinPrice: 800
   ArenaIndex: 0
+  LevelIndex: 0
   IapProductId: com.poolpatrol.char.captain
   IapFallbackPrice: "\u20B930"
-  HeadSprite: {fileID: -326805365, guid: f0c11a036c9b449868dc429022a8eb43, type: 3}
+  HeadSprite: {fileID: -998204000, guid: b5bffb50fc352704b92fd2d555a4b5fc, type: 3}
+  ShowEyes: 1
+  EyesOffset: {x: 0.02, y: -0.47}
+  EyesTilt: 4
+  EyesScale: 1
+  EyeSetOverride: {fileID: 0}

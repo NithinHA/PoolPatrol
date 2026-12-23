@@ -14,9 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Loadout.CharacterDefinitionSO
   Id: char_goggles
   DisplayName: Goggles
-  Icon: {fileID: -922641786, guid: f0c11a036c9b449868dc429022a8eb43, type: 3}
+  Icon: {fileID: 21300000, guid: 96c8f0cf1854de343a17fb96657c17e5, type: 3}
   Unlock: 1
   CoinPrice: 300
   ArenaIndex: 0
+  LevelIndex: 0
   IapProductId: 
-  HeadSprite: {fileID: -922641786, guid: f0c11a036c9b449868dc429022a8eb43, type: 3}
+  IapFallbackPrice: "\u20B930"
+  HeadSprite: {fileID: 457587730, guid: b5bffb50fc352704b92fd2d555a4b5fc, type: 3}
+  ShowEyes: 1
+  EyesOffset: {x: 0, y: -0.46}
+  EyesTilt: 4
+  EyesScale: 1
+  EyeSetOverride: {fileID: 0}

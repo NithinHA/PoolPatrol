@@ -120,7 +120,7 @@ namespace UI.Menu
 
             if (m_Avatar != null)
             {
-                m_Avatar.SetCharacter(_loadout.SelectedCharacter?.HeadSprite);
+                m_Avatar.SetCharacter(_loadout.SelectedCharacter);
                 m_Avatar.SetFloatie(_loadout.SelectedFloatie?.BodySprite);
                 m_Avatar.SetWeapon(_loadout.SelectedWeapon?.Icon);
             }
@@ -184,7 +184,7 @@ namespace UI.Menu
             {
                 case Category.Character:
                     _loadout.SelectCharacter(index);
-                    if (m_Avatar != null) m_Avatar.SetCharacter(_loadout.SelectedCharacter?.HeadSprite);
+                    if (m_Avatar != null) m_Avatar.SetCharacter(_loadout.SelectedCharacter);
                     UpdateCharacterName();
                     break;
                 case Category.Floatie:

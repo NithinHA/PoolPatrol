@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea925ee18fe2cdc4cb6554c2c3a0347a, type: 3}
+  m_Name: char_beats
+  m_EditorClassIdentifier: Assembly-CSharp::Loadout.CharacterDefinitionSO
+  Id: char_beats
+  DisplayName: Beats
+  Icon: {fileID: 21300000, guid: a4985936c6536dc43b76c59c80291ace, type: 3}
+  Unlock: 1
+  CoinPrice: 1500
+  ArenaIndex: 0
+  LevelIndex: 0
+  IapProductId: 
+  IapFallbackPrice: "\u20B930"
+  HeadSprite: {fileID: -2099841208, guid: b5bffb50fc352704b92fd2d555a4b5fc, type: 3}
+  ShowEyes: 1
+  EyesOffset: {x: 0.1, y: -0.46}
+  EyesTilt: 4
+  EyesScale: 1
+  EyeSetOverride: {fileID: 0}
