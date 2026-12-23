@@ -15,23 +15,6 @@ namespace Player.Head
     /// </summary>
     public class CharacterHead : MonoBehaviour
     {
-        /// <summary>Damped spring; <see cref="Kick"/> takes the rough distance it should overshoot to.</summary>
-        private struct Spring
-        {
-            public float Value;
-            private float _velocity;
-
-            public void Kick(float distance, float stiffness) => _velocity += distance * Mathf.Sqrt(stiffness) * 1.5f;
-
-            public void Step(float target, float stiffness, float damping, float dt)
-            {
-                _velocity += ((target - Value) * stiffness - _velocity * damping) * dt;
-                Value += _velocity * dt;
-            }
-
-            public void Reset() { Value = 0f; _velocity = 0f; }
-        }
-
         /// <summary>
         /// Where the head is this frame relative to rest, in the head sprite's own units, so a copy of
         /// any size (e.g. the HUD avatar) can strike the same pose.
@@ -51,8 +34,6 @@ namespace Player.Head
 
         /// <summary>Colour currently on the head, e.g. PlayerDamageFeedback's red hit flash.</summary>
         public Color Tint => m_Head.color;
-
-        private const float MaxSpringStep = 1f / 60f;
 
         [Header("References")]
         [SerializeField] private SpriteRenderer m_Head;
@@ -256,7 +237,7 @@ namespace Player.Head
             TickGlance(dt);
 
             // Fixed small steps: a stiff spring overshoots into nonsense on a long frame.
-            int steps = Mathf.Max(1, Mathf.CeilToInt(dt / MaxSpringStep));
+            int steps = Mathf.Max(1, Mathf.CeilToInt(dt / Spring.MaxStep));
             for (int i = 0; i < steps; i++)
                 StepSprings(dt / steps);
 

@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9054300161631830266}
   - component: {fileID: 3891251986962326125}
+  - component: {fileID: 7310000000000000002}
   m_Layer: 0
   m_Name: GrenadeLauncher
   m_TagString: Untagged
@@ -308,13 +309,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8771961768059703069}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
+  m_LocalRotation: {x: 0, y: 0, z: 0.38268343, w: 0.92387953}
+  m_LocalPosition: {x: -0.14, y: 0, z: 0}
+  m_LocalScale: {x: -0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 9054300161631830266}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 45}
 --- !u!212 &7393332015778494178
 SpriteRenderer:
   serializedVersion: 3
@@ -362,9 +363,9 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -705736231
   m_SortingLayer: 1
-  m_SortingOrder: 2
+  m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 39e7252c84f8c834291f456a8a46a984, type: 3}
+  m_Sprite: {fileID: -1544643032, guid: 0ec5a592e71fe524e8f03f84275efd9a, type: 3}
   m_Color: {r: 0.62, g: 0.78, b: 0.42, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -375,3 +376,22 @@ SpriteRenderer:
   m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &7310000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51850002522157420}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 640c5e59b8b945f98f1b4779b43c631e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Gfx: {fileID: 7393332015778494178}
+  m_GripPoint: {x: -0.24, y: -0.12}
+  m_Kick: 0.24
+  m_KickTilt: 18
+  m_ReloadDip: 22
+  m_ReloadPull: 0.05
+  m_Pump: 0.08

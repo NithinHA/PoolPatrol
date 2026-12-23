@@ -22,6 +22,9 @@ namespace Weapon
         // switch never double-subscribes or leaks.
         private WeaponBase _boundWeapon;
 
+        private const float FlipDeadZone = 0.08f;
+        private bool _aimingRight;
+
         private Crosshair _activeCrosshair;
 
         // Scaled time, so a pause doesn't keep charging a held aim.
@@ -117,6 +120,10 @@ namespace Weapon
             Vector2 direction = (mousePos - (Vector2)transform.position).normalized;
             float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + 180;
             transform.rotation = Quaternion.Euler(0, 0, angle);
+
+            // Dead zone, so aiming straight up or down doesn't flicker between the two.
+            if (Mathf.Abs(direction.x) > FlipDeadZone) _aimingRight = direction.x > 0f;
+            if (ActiveWeapon != null) ActiveWeapon.SetMirrored(_aimingRight);
         }
 
         private void OnHoldStart(Vector2 direction, Vector2 mousePos)
@@ -283,6 +290,7 @@ namespace Weapon
 
             ActiveWeapon = m_AvailableWeapons[index];
             ActiveWeapon.Setup(this);
+            ActiveWeapon.SetMirrored(_aimingRight);
             BindActiveWeaponEvents();
             UpdateRangeIndicator();
             OnWeaponChanged?.Invoke(ActiveWeapon);

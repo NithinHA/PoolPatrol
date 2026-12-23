@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 1922049269420760716}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: -0.3844565, w: 0.92314315}
-  m_LocalPosition: {x: 0.09, y: -0.01, z: 0}
+  m_LocalPosition: {x: -0.05, y: -0.01, z: 0}
   m_LocalScale: {x: -0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -79,7 +79,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -705736231
   m_SortingLayer: 1
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: -731559957, guid: 0ec5a592e71fe524e8f03f84275efd9a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -300,6 +300,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2405621266333404259}
   - component: {fileID: 8065174694294064079}
+  - component: {fileID: 7310000000000000001}
   m_Layer: 0
   m_Name: HandGun
   m_TagString: Untagged
@@ -429,3 +430,22 @@ ParticleSystem:
   m_CorrespondingSourceObject: {fileID: 4895862544046241278, guid: 4fa6c46a1ece6ba489fcac52707ce751, type: 3}
   m_PrefabInstance: {fileID: 3455662746814441647}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7310000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7779382468561926932}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 640c5e59b8b945f98f1b4779b43c631e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Gfx: {fileID: 565552688888191315}
+  m_GripPoint: {x: -0.095, y: -0.11}
+  m_Kick: 0.16
+  m_KickTilt: 22
+  m_ReloadDip: 26
+  m_ReloadPull: 0.06
+  m_Pump: 0

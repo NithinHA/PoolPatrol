@@ -88,6 +88,27 @@ namespace Weapon
 
 #endregion
 
+        /// <summary>
+        /// True while the weapon is held the other way up, so that its top still faces up the screen
+        /// when aiming right (weapons are drawn aiming left).
+        /// </summary>
+        public bool IsMirrored { get; private set; }
+
+        /// <summary>
+        /// Turns the weapon the other way up. The fire point swaps sides here so shots keep leaving the
+        /// muzzle; the picture is flipped by whatever poses it (PlayerHandRig).
+        /// </summary>
+        public void SetMirrored(bool mirrored)
+        {
+            if (mirrored == IsMirrored) return;
+            IsMirrored = mirrored;
+            if (FirePoint == null) return;
+
+            Vector3 position = FirePoint.localPosition;
+            position.y = -position.y;
+            FirePoint.localPosition = position;
+        }
+
         public void Setup(WeaponControllerBase heldByController)
         {
             _weaponController = heldByController;
