@@ -65,7 +65,7 @@ and once `m_SafeRadius` away for `m_MinSubmergedTime` it slows while `SurfaceCue
 top-down art turns the renderer by the leftover angle so eight views read as smooth turning.
 
 **Attack (`Enemy.Attack`)** — `EnemyAttack` is just `abstract Tick()`. For "notice the player in a
-radius, telegraph, strike, cool down" derive from **`EnemyTargetedAttack`** (alert disk, charge /
+radius, telegraph, strike, cool down" derive from **`EnemyTargetedAttack`** (`AlertZone` tint, charge /
 cooldown timers, `m_ChargeEveryStrike`, facing via `DirectionalSpriteSet`, `OnStateChange`) and
 implement `BeginStrike()` + `TickStrike(dt)`; optional hooks `OnChargeStarted`, `OnChargeCancelled`,
 `TrackTarget`, `OnOwnerDied`. `EnemyShooterAttack` (fires through `EnemyWeaponController`) and

@@ -1,5 +1,4 @@
 using System;
-using DG.Tweening;
 using UnityEngine;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -8,8 +7,8 @@ using UnityEditor;
 namespace Enemy.Attack
 {
     /// <summary>
-    /// The "spot, wind up, strike, cool down" loop shared by ranged enemies, plus the range disk
-    /// that shows how close is too close. A subclass only decides what the strike is: a pistol
+    /// The "spot, wind up, strike, cool down" loop shared by ranged enemies, plus the
+    /// <see cref="AlertZone"/> that shows how close is too close. A subclass only decides what the strike is: a pistol
     /// shot, a tongue lash, a crab's claw. Everything here is driven from <see cref="Tick"/>, so it
     /// pauses with the enemy (spawning, dead).
     /// <list type="number">
@@ -43,10 +42,7 @@ namespace Enemy.Attack
         [Min(0f)] [SerializeField] protected float m_AimLockTime = 0f;
         [Space]
         [SerializeField] protected float m_AlertRadius = 5f;
-        [SerializeField] private SpriteRenderer m_AlertDisk;
-        [SerializeField] private Color m_DiskNormalColor = Color.gray;
-        [SerializeField] private Color m_DiskAlertColor = Color.yellow;
-        [SerializeField] private float m_DiskScaleAnimDuration = .4f;
+        [SerializeField] private AlertZone m_AlertZone;
 
         [Header("Facing (optional)")]
         [Tooltip("Turns a 3/4-view character toward its target by sprite swap while charging, " +
@@ -71,25 +67,14 @@ namespace Enemy.Attack
         private AttackState _state;
         private float _stateTimer;
         private float _chargeDuration;
-        private Tween _alertDiskScaleTween;
-
-        protected override void Awake()
-        {
-            base.Awake();
-            if (m_AlertDisk != null)
-            {
-                UpdateDiskColor(false);
-                m_AlertDisk.transform.localScale = Vector3.zero;
-            }
-        }
 
         protected virtual void Start()
         {
-            // The disk pops up once the enemy is in the pool, not while it is still emerging.
+            // The zone pops up once the enemy is in the pool, not while it is still emerging.
             if (Controller.IsReady)
-                ShowAlertDisk();
+                ShowAlertZone();
             else
-                Controller.OnReady += ShowAlertDisk;
+                Controller.OnReady += ShowAlertZone;
             Controller.OnDied += HandleOwnerDied;
         }
 
@@ -97,10 +82,9 @@ namespace Enemy.Attack
         {
             if (Controller != null)
             {
-                Controller.OnReady -= ShowAlertDisk;
+                Controller.OnReady -= ShowAlertZone;
                 Controller.OnDied -= HandleOwnerDied;
             }
-            _alertDiskScaleTween?.Kill();
         }
 
         public sealed override void Tick()
@@ -272,9 +256,9 @@ namespace Enemy.Attack
             _state = newState;
 
             if (newState == AttackState.Charging && oldState == AttackState.Idle)
-                UpdateDiskColor(true);
+                SetZoneAlert(true);
             else if (newState == AttackState.Idle && oldState != AttackState.Idle)
-                UpdateDiskColor(false);
+                SetZoneAlert(false);
 
             OnStateChange?.Invoke(oldState, _state);
         }
@@ -282,28 +266,22 @@ namespace Enemy.Attack
         private void HandleOwnerDied()
         {
             OnOwnerDied();
-            if (m_AlertDisk != null)
-            {
-                _alertDiskScaleTween?.Kill();
-                m_AlertDisk.gameObject.SetActive(false);
-            }
+            if (m_AlertZone != null)
+                m_AlertZone.Hide();
         }
 
-#region Range disk
+#region Alert zone
 
-        private void ShowAlertDisk()
+        private void ShowAlertZone()
         {
-            if (m_AlertDisk == null)
-                return;
-            float diskScale = m_AlertRadius * 2;
-            _alertDiskScaleTween = m_AlertDisk.transform.DOScale(diskScale, m_DiskScaleAnimDuration)
-                .SetEase(Ease.OutBack).OnComplete(() => _alertDiskScaleTween = null);
+            if (m_AlertZone != null)
+                m_AlertZone.Show(m_AlertRadius);
         }
 
-        private void UpdateDiskColor(bool isAlert)
+        private void SetZoneAlert(bool isAlert)
         {
-            if (m_AlertDisk != null)
-                m_AlertDisk.color = isAlert ? m_DiskAlertColor : m_DiskNormalColor;
+            if (m_AlertZone != null)
+                m_AlertZone.SetAlert(isAlert);
         }
 
 #endregion

@@ -162,6 +162,19 @@ namespace Weapon
         {
             color = ToVertexColor(color);
             float half = width * 0.5f;
+            ArcBand(center, radius, fromAngle, toAngle, half, color);
+            HalfDisc(center + Polar(fromAngle) * radius, fromAngle + Mathf.PI, half, color);
+            HalfDisc(center + Polar(toAngle) * radius, toAngle, half, color);
+        }
+
+        /// <summary>A solid circular stroke, with no visible seam.</summary>
+        public void Ring(Vector2 center, float radius, float width, Color color)
+        {
+            ArcBand(center, radius, 0f, Mathf.PI * 2f, width * 0.5f, ToVertexColor(color));
+        }
+
+        private void ArcBand(Vector2 center, float radius, float fromAngle, float toAngle, float half, Color color)
+        {
             int steps = ArcSteps(radius, toAngle - fromAngle);
             Color clear = Transparent(color);
             int first = _vertices.Count;
@@ -180,9 +193,6 @@ namespace Weapon
                 for (int band = 0; band < 3; band++)
                     AddQuad(a + band, a + band + 1, a + band + 5, a + band + 4);
             }
-
-            HalfDisc(center + Polar(fromAngle) * radius, fromAngle + Mathf.PI, half, color);
-            HalfDisc(center + Polar(toAngle) * radius, toAngle, half, color);
         }
 
         /// <summary>A flat ring slice that blends from an inner to an outer colour.</summary>
