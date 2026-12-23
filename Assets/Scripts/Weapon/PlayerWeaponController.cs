@@ -53,6 +53,7 @@ namespace Weapon
             m_PlayerController.OnHoldStartEvent += OnHoldStart;
             m_PlayerController.OnHoldUpdateEvent += OnHoldUpdate;
             m_PlayerController.OnFireReleaseEvent += OnFireRelease;
+            m_PlayerController.OnPointerCancelEvent += OnPointerCancel;
             m_PlayerController.PlayerCombo.OnComboLevelChanged += OnComboLevelChanged;
             UpdateRangeIndicator();
         }
@@ -73,6 +74,7 @@ namespace Weapon
                 m_PlayerController.OnHoldStartEvent -= OnHoldStart;
                 m_PlayerController.OnHoldUpdateEvent -= OnHoldUpdate;
                 m_PlayerController.OnFireReleaseEvent -= OnFireRelease;
+                m_PlayerController.OnPointerCancelEvent -= OnPointerCancel;
                 m_PlayerController.PlayerCombo.OnComboLevelChanged -= OnComboLevelChanged;
             }
             UnbindActiveWeaponEvents();
@@ -98,6 +100,8 @@ namespace Weapon
 
         private void OnPointerDown(Vector2 mousePos)
         {
+            // Never overwrite a live crosshair: nothing else would return it to the pool.
+            if (_activeCrosshair != null) _activeCrosshair.Cancel();
             _activeCrosshair = ObjectPoolManager.Instance.SpawnItem(PoolableItemType.Crosshair, mousePos, Quaternion.identity) as Crosshair;
             UpdateCrosshairRange(mousePos);
         }
@@ -137,13 +141,25 @@ namespace Weapon
             }
         }
 
-        private void OnFireRelease(Vector2 direction, Vector2 mousePos)
+        private void OnPointerCancel()
+        {
+            HideAimIndicators();
+            if (_activeCrosshair != null) _activeCrosshair.Cancel();
+            _activeCrosshair = null;
+        }
+
+        private void HideAimIndicators()
         {
             if (m_RangeIndicator != null) m_RangeIndicator.Show();
             if (ActiveWeapon != null && ActiveWeapon.ProjectileIndicator != null)
             {
                 ActiveWeapon.ProjectileIndicator.Hide();
             }
+        }
+
+        private void OnFireRelease(Vector2 direction, Vector2 mousePos)
+        {
+            HideAimIndicators();
 
             Crosshair localCrosshair = _activeCrosshair;
             _activeCrosshair = null;

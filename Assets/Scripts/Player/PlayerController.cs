@@ -4,7 +4,9 @@ using PTL.Framework;
 using PTL.Framework.Services;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using Weapon;
+using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
 namespace Player
 {
@@ -32,6 +34,8 @@ namespace Player
         public Action<Vector2, Vector2> OnHoldStartEvent;
         public Action<Vector2, Vector2> OnHoldUpdateEvent;
         public Action<Vector2, Vector2> OnFireReleaseEvent;
+        /// <summary>A press was dropped without firing (pause, debug panel, system-cancelled touch).</summary>
+        public Action OnPointerCancelEvent;
 
         [Header("Input Settings")]
         public float HoldThreshold = 0.15f;
@@ -53,6 +57,11 @@ namespace Player
         private bool _isHolding;
         private float _pointerDownTime;
         private Vector2 _currentPointerPos;
+
+        // The one press being followed. Other fingers are ignored until it lifts.
+        private TouchControl _finger;    // null when the press is a mouse or pen
+        private int _fingerId;
+        private Pointer _pointer;        // the mouse or pen, when _finger is null
 
         private Camera _mainCam;
         private IPauseService _pause;
@@ -93,61 +102,123 @@ namespace Player
             // Goddess shop. Any half-finished press is dropped so releasing over the UI cannot fire.
             if ((_pause != null && _pause.IsPaused) || DebugInputGate.IsBlocking)
             {
-                _isPointerDown = false;
-                _isHolding = false;
+                CancelPress();
                 return;
             }
 
             _impulseMover.Tick();
 
-            if (Pointer.current != null)
+            // The current press is handled before looking for a new one, so a finger lifting and
+            // another landing in the same frame both count.
+            if (_isPointerDown)
+                TrackPress();
+
+            if (!_isPointerDown && TryBeginPress())
             {
-                if (Pointer.current.press.wasPressedThisFrame)
-                {
-                    _isPointerDown = true;
-                    _isHolding = false;
-                    _pointerDownTime = Time.time;
-                    _currentPointerPos = Pointer.current.position.ReadValue();
-                    Vector3 worldPos = _mainCam.ScreenToWorldPoint(_currentPointerPos);
-                    OnPointerDownEvent?.Invoke(worldPos);
-                }
-
-                if (_isPointerDown)
-                {
-                    _currentPointerPos = Pointer.current.position.ReadValue();
-                    Vector3 worldPos = _mainCam.ScreenToWorldPoint(_currentPointerPos);
-                    Vector2 fireDir = ((Vector2)worldPos - (Vector2)transform.position).normalized;
-
-                    OnPointerUpdateEvent?.Invoke(worldPos);
-
-                    if (!_isHolding && Time.time - _pointerDownTime >= HoldThreshold)
-                    {
-                        _isHolding = true;
-                        OnHoldStartEvent?.Invoke(fireDir, worldPos);
-                    }
-
-                    if (_isHolding)
-                    {
-                        OnHoldUpdateEvent?.Invoke(fireDir, worldPos);
-                    }
-
-                    if (Pointer.current.press.wasReleasedThisFrame)
-                    {
-                        if (AimAssist != null)
-                        {
-                            worldPos = AimAssist.Adjust(transform.position, worldPos);
-                            fireDir = ((Vector2)worldPos - (Vector2)transform.position).normalized;
-                        }
-
-                        LastReleaseWasHold = _isHolding;
-                        _isPointerDown = false;
-                        _isHolding = false;
-                        OnFireReleaseEvent?.Invoke(fireDir, worldPos);
-                        _impulseMover.ApplyImpulse(-fireDir);
-                    }
-                }
+                _isPointerDown = true;
+                _isHolding = false;
+                _pointerDownTime = Time.time;
+                _currentPointerPos = PressPosition();
+                OnPointerDownEvent?.Invoke(_mainCam.ScreenToWorldPoint(_currentPointerPos));
+                TrackPress();    // a tap can begin and end within one frame
             }
         }
+
+#endregion
+
+#region Press tracking
+
+        private bool TryBeginPress()
+        {
+            if (Touchscreen.current != null)
+            {
+                foreach (TouchControl touch in Touchscreen.current.touches)
+                {
+                    if (!touch.press.wasPressedThisFrame) continue;
+
+                    _finger = touch;
+                    _fingerId = touch.touchId.ReadValue();
+                    _pointer = null;
+                    return true;
+                }
+            }
+
+            Pointer pointer = Pointer.current;
+            if (pointer == null || pointer is Touchscreen || !pointer.press.wasPressedThisFrame)
+                return false;
+
+            _finger = null;
+            _pointer = pointer;
+            return true;
+        }
+
+        private Vector2 PressPosition() => _finger != null
+            ? _finger.position.ReadValue()
+            : _pointer.position.ReadValue();
+
+        private void TrackPress()
+        {
+            // A touch slot is reused once its finger lifts, so a changed id means ours is gone.
+            bool isSamePress = _finger != null
+                ? _finger.touchId.ReadValue() == _fingerId
+                : _pointer.added;
+
+            if (isSamePress && _finger != null && _finger.phase.ReadValue() == TouchPhase.Canceled)
+            {
+                CancelPress();
+                return;
+            }
+
+            if (isSamePress)
+                _currentPointerPos = PressPosition();
+
+            // Checked as state rather than as a release edge, so a missed release can't strand the press.
+            bool isStillDown = isSamePress && (_finger != null ? _finger.press.isPressed : _pointer.press.isPressed);
+
+            Vector3 worldPos = _mainCam.ScreenToWorldPoint(_currentPointerPos);
+            Vector2 fireDir = ((Vector2)worldPos - (Vector2)transform.position).normalized;
+
+            OnPointerUpdateEvent?.Invoke(worldPos);
+
+            if (!_isHolding && Time.time - _pointerDownTime >= HoldThreshold)
+            {
+                _isHolding = true;
+                OnHoldStartEvent?.Invoke(fireDir, worldPos);
+            }
+
+            if (_isHolding)
+            {
+                OnHoldUpdateEvent?.Invoke(fireDir, worldPos);
+            }
+
+            if (isStillDown)
+                return;
+
+            if (AimAssist != null)
+            {
+                worldPos = AimAssist.Adjust(transform.position, worldPos);
+                fireDir = ((Vector2)worldPos - (Vector2)transform.position).normalized;
+            }
+
+            LastReleaseWasHold = _isHolding;
+            _isPointerDown = false;
+            _isHolding = false;
+            OnFireReleaseEvent?.Invoke(fireDir, worldPos);
+            _impulseMover.ApplyImpulse(-fireDir);
+        }
+
+        private void CancelPress()
+        {
+            if (!_isPointerDown) return;
+
+            _isPointerDown = false;
+            _isHolding = false;
+            OnPointerCancelEvent?.Invoke();
+        }
+
+#endregion
+
+#region Physics callbacks
 
         private void FixedUpdate()
         {

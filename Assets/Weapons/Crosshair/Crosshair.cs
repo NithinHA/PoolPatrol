@@ -74,9 +74,19 @@ public class Crosshair : MonoBehaviour, IPoolableObject
     /// </summary>
     private void OnPauseStateChanged(bool isPaused)
     {
-        if (!isPaused || !gameObject.activeInHierarchy)
+        if (isPaused)
+            Cancel();
+    }
+
+    /// <summary>
+    /// Drops the crosshair back to the pool at once. Safe to call if it is already there.
+    /// </summary>
+    public void Cancel()
+    {
+        if (!gameObject.activeSelf)
             return;
 
+        m_Gfx.DOKill();    // the shrink-out tween would otherwise release it a second time
         _generalAnimationSequence?.Kill();
         _hitTween?.Kill();
         UnsubscribeFromAttack();
