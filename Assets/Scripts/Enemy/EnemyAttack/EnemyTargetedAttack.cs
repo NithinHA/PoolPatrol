@@ -61,7 +61,10 @@ namespace Enemy.Attack
         /// <summary>True during the end of the charge, once the aim is frozen.</summary>
         protected bool IsAimLocked { get; private set; }
 
-        /// <summary>Unit direction from this enemy to <see cref="Target"/>, as of the last tracking update.</summary>
+        /// <summary>
+        /// Unit direction from this enemy to <see cref="GetAimPoint"/> (the target, unless a subclass leads
+        /// it), as of the last tracking update.
+        /// </summary>
         protected Vector2 AimDirection { get; private set; }
 
         private AttackState _state;
@@ -106,6 +109,15 @@ namespace Enemy.Attack
 
         /// <summary>Advances the strike; return true once it has finished.</summary>
         protected abstract bool TickStrike(float deltaTime);
+
+        /// <summary>
+        /// World point to aim at; the default is the target itself. The last call of a charge comes with
+        /// <see cref="IsAimLocked"/> already true: override to lock onto a predicted position.
+        /// </summary>
+        protected virtual Vector2 GetAimPoint() => Target.position;
+
+        /// <summary>Seconds left in the current state (until the strike, while charging).</summary>
+        protected float StateTimeLeft => _stateTimer;
 
         /// <summary>The telegraph begins.</summary>
         protected virtual void OnChargeStarted() { }
@@ -160,14 +172,12 @@ namespace Enemy.Attack
                     return;
                 }
 
+                // Set before the last refresh, so GetAimPoint can pick a different point to lock onto.
+                IsAimLocked = m_AimLockTime > 0f && _stateTimer <= m_AimLockTime;
                 RefreshAim();
                 TrackTarget();
-
-                if (m_AimLockTime > 0f && _stateTimer <= m_AimLockTime)
-                {
-                    IsAimLocked = true;
+                if (IsAimLocked)
                     OnAimLocked();
-                }
             }
 
             _stateTimer -= Time.deltaTime;
@@ -223,7 +233,7 @@ namespace Enemy.Attack
 
         private void RefreshAim()
         {
-            Vector2 toTarget = Target.position - transform.position;
+            Vector2 toTarget = GetAimPoint() - (Vector2)transform.position;
             if (toTarget.sqrMagnitude > 0.0001f)
                 AimDirection = toTarget.normalized;
         }

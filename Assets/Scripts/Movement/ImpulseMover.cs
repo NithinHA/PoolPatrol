@@ -93,6 +93,41 @@ namespace Movement
             _moveDirection = dir.normalized;
         }
 
+#region Prediction
+
+        /// <summary>
+        /// Where this mover will be in <paramref name="seconds"/> if nothing new pushes it: it keeps its
+        /// heading, finishes any impulse that is still wearing off, and bounces off the arena walls.
+        /// </summary>
+        public Vector2 PredictPosition(float seconds)
+        {
+            Vector2 position = _rb.position + _moveDirection * PredictDistance(seconds);
+            if (!Constants.EnvironmentConstants.IsMovementWithinScreenBounds)
+                return position;
+
+            // Same limits as CheckScreenBounce: whatever would go past an edge comes back from it.
+            return new Vector2(
+                Reflect(position.x, Constants.EnvironmentConstants.X_MIN, Constants.EnvironmentConstants.X_MAX),
+                Reflect(position.y, Constants.EnvironmentConstants.Y_MIN, Constants.EnvironmentConstants.Y_MAX));
+        }
+
+        private static float Reflect(float value, float min, float max) =>
+            min + Mathf.PingPong(value - min, max - min);
+
+        /// <summary>Distance covered in the given time: the rest of the current impulse, then cruising.</summary>
+        private float PredictDistance(float seconds)
+        {
+            if (!_isDecaying || m_SmoothingTime <= 0f)
+                return m_TargetSpeed * seconds;
+
+            float decayTime = Mathf.Clamp(m_SmoothingTime - _smoothingTimer, 0f, seconds);
+            float startSpeed = Mathf.Lerp(m_ImpulseStrength, m_TargetSpeed, _smoothingTimer / m_SmoothingTime);
+            float endSpeed = Mathf.Lerp(m_ImpulseStrength, m_TargetSpeed, (_smoothingTimer + decayTime) / m_SmoothingTime);
+            return (startSpeed + endSpeed) * 0.5f * decayTime + m_TargetSpeed * (seconds - decayTime);
+        }
+
+#endregion
+
         private void CheckScreenBounce()
         {
             Vector2 pos = transform.position;

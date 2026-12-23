@@ -77,6 +77,9 @@ light flash once locked, lunge on the strike, breathing when idle. `StrikeTelegr
 line (Tiled sprite) and target ring (on the `Player` sorting layer so it shows over the player); keep its
 GameObject inactive in the prefab.
 
+To lock onto where a moving target will be, override `GetAimPoint()` (its last call has `IsAimLocked` set)
+and use `ImpulseMover.PredictPosition(seconds)`; `EnemyTongueAttack` is the example.
+
 **Spawn sequence (`Enemy.Spawn`)** — `EnemySpawnSequence.Play(Action onComplete)`, runs after the
 arena's spawn burst. `RiseFromWaterSpawn` (fade/rise a `SubmergeVisual` from depth 1 to 0) and
 `PlatformMountSpawn` (raise a platform, then a rider leaps onto it).

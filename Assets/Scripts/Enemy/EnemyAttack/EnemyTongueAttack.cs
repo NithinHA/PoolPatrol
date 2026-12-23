@@ -1,4 +1,5 @@
 using Enemy.Death;
+using Movement;
 using Player;
 using UnityEngine;
 
@@ -7,7 +8,8 @@ namespace Enemy.Attack
     /// <summary>
     /// A frog's tongue lash. While charging, the frog turns toward the player and its throat pulses,
     /// faster and faster, with a faint aim line showing where it is looking. For the last moment of
-    /// the charge the aim locks: the line turns red, a ring marks the target, the frog leans back
+    /// the charge the aim locks onto where the player will be when the tongue arrives, so keeping
+    /// course gets hit and changing it dodges: the line turns red, a ring marks the target, the frog leans back
     /// and flashes. Then it lunges and the tongue shoots out along the locked aim (so it can be
     /// dodged), and
     /// the first player or enemy it touches is hit: the player loses a life, an enemy dies and the
@@ -37,6 +39,11 @@ namespace Enemy.Attack
         [SerializeField] private float m_HoldTime = 0.08f;
         [SerializeField] private float m_RetractSpeed = 14f;
         [SerializeField] private float m_HitRadius = 0.15f;
+
+        [Header("Prediction")]
+        [Tooltip("The aim follows the player, then locks this far toward where the player will be when " +
+                 "the tongue arrives. 1 = exactly there, 0 = where the player is at that moment.")]
+        [Range(0f, 1f)] [SerializeField] private float m_LeadAmount = 1f;
 
         [Header("Wind-up")]
         [Tooltip("Animated while charging: swells, pulses, leans back, lunges. Usually the body sprite.")]
@@ -80,6 +87,10 @@ namespace Enemy.Attack
         private float _pulsePhase;
         private float _breathPhase;
         private float _lockedTargetDistance;
+        private Vector2 _aimPoint;
+        private Transform _leadTarget;           // the target the two below belong to
+        private ImpulseMover _targetMover;
+        private float _targetRadius;
 
         protected override void Awake()
         {
@@ -96,6 +107,49 @@ namespace Enemy.Attack
             SetTongueVisible(false);
         }
 
+#region Prediction
+
+        protected override Vector2 GetAimPoint()
+        {
+            // Follows the player; only the point it finally locks onto is predicted.
+            bool isLocking = State == AttackState.Charging && IsAimLocked;
+            _aimPoint = isLocking ? PredictTargetAtImpact(StateTimeLeft) : Target.position;
+            return _aimPoint;
+        }
+
+        /// <summary>Where the target will be when a strike starting in <paramref name="delay"/> seconds gets to it.</summary>
+        private Vector2 PredictTargetAtImpact(float delay)
+        {
+            Vector2 now = Target.position;
+            CacheTarget();
+            if (_targetMover == null || m_LeadAmount <= 0f)
+                return now;
+
+            // The tongue's flight time depends on the distance and the other way round; this settles fast.
+            Vector2 predicted = _targetMover.PredictPosition(delay);
+            for (int i = 0; i < 2; i++)
+                predicted = _targetMover.PredictPosition(delay + TongueTravelTime(predicted));
+            return Vector2.Lerp(now, predicted, m_LeadAmount);
+        }
+
+        private float TongueTravelTime(Vector2 point) =>
+            Mathf.Clamp(DistanceFromMouth(point) - _targetRadius, 0f, m_Reach) / m_ExtendSpeed;
+
+        private float DistanceFromMouth(Vector2 point) =>
+            Vector2.Distance(point, MouthPosition((point - (Vector2)transform.position).normalized));
+
+        private void CacheTarget()
+        {
+            if (_leadTarget == Target)
+                return;
+            _leadTarget = Target;
+            _targetMover = Target.GetComponentInParent<ImpulseMover>();
+            Collider2D body = Target.GetComponentInParent<Collider2D>();
+            _targetRadius = body != null ? body.bounds.extents.x : 0f;
+        }
+
+#endregion
+
 #region Wind-up
 
         protected override void OnChargeStarted()
@@ -107,7 +161,7 @@ namespace Enemy.Attack
 
         protected override void OnAimLocked()
         {
-            _lockedTargetDistance = Target != null ? Vector2.Distance(Target.position, MouthPosition(AimDirection)) : m_Reach;
+            _lockedTargetDistance = Vector2.Distance(_aimPoint, MouthPosition(AimDirection));
             if (m_Telegraph != null)
                 m_Telegraph.Lock();
         }
@@ -135,7 +189,7 @@ namespace Enemy.Attack
                 Vector2 mouth = MouthPosition(AimDirection);
                 float targetDistance = IsAimLocked || Target == null
                     ? _lockedTargetDistance
-                    : Vector2.Distance(Target.position, mouth);
+                    : Vector2.Distance(_aimPoint, mouth);
                 m_Telegraph.SetAim(mouth, AimDirection, m_Reach, targetDistance);
             }
         }

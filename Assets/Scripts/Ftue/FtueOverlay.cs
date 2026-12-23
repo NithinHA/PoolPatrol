@@ -145,6 +145,10 @@ namespace Ftue
         {
             if (m_Root == null) m_Root = (RectTransform)transform;
 
+            // Every element is saved inactive so the Game scene stays clean in the editor. The dim is
+            // the only one no Show call turns on: it stays active, and invisible until Dim() is called.
+            m_Dim.gameObject.SetActive(true);
+
             // Own material instance: the hole is per-overlay state.
             _dimMaterial = new Material(m_Dim.material);
             m_Dim.material = _dimMaterial;
