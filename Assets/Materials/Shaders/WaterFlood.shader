@@ -1,15 +1,19 @@
 Shader "PoolPatrol/WaterFlood"
 {
-    // Two-phase full-screen water transition for a uGUI RawImage.
+    // Two-phase full-screen water transition. WaterFloodTransition blits this into a small render
+    // texture and shows that on a uGUI RawImage: every edge here is soft, so upscaling is invisible
+    // and phones avoid shading the noise at native resolution.
     //   Phase 1 (_Flood 0 -> 1): water floods in from the left and right edges behind an opaque white
     //     foam front and fills the screen with a blue gradient. Swap scenes once it reaches 1.
     //   Phase 2 (_Wipe 0 -> 1): a radial wipe centred on _Center opens up and takes the water away.
-    // Every shape is procedural (domain-warped value noise), the caustic webbing included, so this
-    // needs no art at all and is resolution and aspect independent. Caustics are drawn as a band
+    // Every shape is domain-warped value noise, the caustic webbing included, so this needs no art
+    // and is resolution and aspect independent. The noise lattice comes from _NoiseTex, which the
+    // transition generates at startup: one fetch replaces four hashes. Caustics are drawn as a band
     // through a warped noise field, which gives the closed rounded loops a pool surface casts.
     Properties
     {
-        [PerRendererData] _MainTex ("Texture", 2D) = "white" {}
+        [HideInInspector] _MainTex ("Texture", 2D) = "white" {}
+        [NoScaleOffset] _NoiseTex ("Noise Lattice (set at runtime)", 2D) = "gray" {}
 
         _Flood ("Flood Progress", Range(0,1)) = 0
         _Wipe ("Wipe Progress", Range(0,1)) = 0
@@ -50,18 +54,15 @@ Shader "PoolPatrol/WaterFlood"
     {
         Tags
         {
-            "Queue"="Transparent"
-            "IgnoreProjector"="True"
-            "RenderType"="Transparent"
             "PreviewType"="Plane"
-            "CanUseSpriteAtlas"="True"
         }
 
         Cull Off
         Lighting Off
         ZWrite Off
-        ZTest [unity_GUIZTestMode]
-        Blend SrcAlpha OneMinusSrcAlpha
+        ZTest Always
+        // Overwrites its render texture; the RawImage showing it does the alpha blending.
+        Blend Off
 
         Pass
         {
@@ -74,17 +75,17 @@ Shader "PoolPatrol/WaterFlood"
             struct appdata_t
             {
                 float4 vertex   : POSITION;
-                float4 color    : COLOR;
                 float2 texcoord : TEXCOORD0;
             };
 
             struct v2f
             {
                 float4 vertex : SV_POSITION;
-                fixed4 color  : COLOR;
                 float2 uv     : TEXCOORD0;
             };
 
+            sampler2D _NoiseTex;
+            float4 _NoiseTex_TexelSize;
             float  _Flood, _Wipe, _FoamAmount, _Aspect;
             float4 _Center;
             fixed4 _TopColor, _BottomColor, _FoamColor;
@@ -98,27 +99,19 @@ Shader "PoolPatrol/WaterFlood"
                 v2f o;
                 o.vertex = UnityObjectToClipPos(v.vertex);
                 o.uv     = v.texcoord;
-                o.color  = v.color;
                 return o;
             }
 
-            float Hash21(float2 p)
-            {
-                p = frac(p * float2(123.34, 456.21));
-                p += dot(p, p + 45.32);
-                return frac(p.x * p.y);
-            }
-
+            // Each texel packs its cell's four corner values, point sampled and blended here. Letting
+            // the bilinear filter blend them is cheaper still, but its 8-bit weights roughen the foam edge.
             float VNoise(float2 p)
             {
                 float2 i = floor(p);
                 float2 f = frac(p);
                 float2 u = f * f * (3.0 - 2.0 * f);
-                float a = Hash21(i);
-                float b = Hash21(i + float2(1.0, 0.0));
-                float c = Hash21(i + float2(0.0, 1.0));
-                float d = Hash21(i + float2(1.0, 1.0));
-                return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+                float4 c = tex2D(_NoiseTex, (i + 0.5) * _NoiseTex_TexelSize.xy);
+                float2 e = lerp(c.rb, c.ga, u.x);
+                return lerp(e.x, e.y, u.y);
             }
 
             // Two octaves, renormalised to roughly 0..1.
@@ -205,7 +198,6 @@ Shader "PoolPatrol/WaterFlood"
 
                 float foam  = saturate(max(max(rim, patch), wipeRim));
                 float alpha = max(waterAlpha, foam) * (1.0 - wipe);
-                clip(alpha - 0.002);
 
                 // Colour.
                 float3 col = lerp(_BottomColor.rgb, _TopColor.rgb, uv.y);
@@ -224,7 +216,7 @@ Shader "PoolPatrol/WaterFlood"
                 col *= 1.0 - saturate(dot(v, v) * 0.5) * _Vignette;
 
                 col = lerp(col, _FoamColor.rgb, foam);
-                return fixed4(col, alpha * i.color.a);
+                return fixed4(col, alpha);
             }
             ENDCG
         }

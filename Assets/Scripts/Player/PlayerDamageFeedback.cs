@@ -527,7 +527,9 @@ namespace Player
             var pixels = new Rect(
                 r.x + region.x * r.width, r.y + region.y * r.height,
                 region.width * r.width, region.height * r.height);
-            _bubbleRegionSprite = Sprite.Create(sprite.texture, pixels, new Vector2(0.5f, 0.5f), sprite.pixelsPerUnit);
+            // FullRect: the default Tight mesh traces the texture's outline, a big hitch at scene load.
+            _bubbleRegionSprite = Sprite.Create(sprite.texture, pixels, new Vector2(0.5f, 0.5f),
+                sprite.pixelsPerUnit, 0, SpriteMeshType.FullRect);
             _bubbleRegionSprite.name = sprite.name + " (region)";
             return _bubbleRegionSprite;
         }

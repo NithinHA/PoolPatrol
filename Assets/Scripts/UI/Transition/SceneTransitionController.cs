@@ -1,4 +1,6 @@
 using System;
+using System.Collections;
+using Pooling;
 using PTL.Framework;
 using PTL.Framework.Services;
 using UnityEngine;
@@ -20,6 +22,11 @@ namespace UI.Transition
         [SerializeField] private ScreenTransitionEffect m_Water;
         [SerializeField] private LoadingScreenUI m_Loading;
 
+        // Frames slower than this still count as "loading" when deciding whether to reveal.
+        private const float SettledFrameTime = 0.05f;
+        // Never hold the cover longer than this after a load, however slow the device.
+        private const float MaxSettleTime = 1f;
+
         /// <summary>
         /// True while a transition hides the screen (cover, load, reveal). Gameplay that must be
         /// seen - e.g. the Training Ground's opening lines - waits for this to clear.
@@ -34,6 +41,19 @@ namespace UI.Transition
             // Show the loading splash from the very first frame so the Bootstrap scene's camera-less
             // init window reads as "Loading…" instead of a black screen. Hidden once the first load ends.
             if (m_Loading != null) m_Loading.Show();
+        }
+
+        protected override void Start()
+        {
+            base.Start();
+            StartCoroutine(PrewarmRoutine());
+        }
+
+        /// <summary>Readies the transition once the splash is on screen, so the first use is smooth.</summary>
+        private IEnumerator PrewarmRoutine()
+        {
+            yield return null;
+            if (m_Water != null) m_Water.Prewarm();
         }
 
         /// <summary>Water-splash cover (from <paramref name="origin"/>) → load with bar → recede.</summary>
@@ -74,19 +94,53 @@ namespace UI.Transition
 
         private void LoadRoutine(string sceneName, bool revealAfter, Action onLoaded)
         {
-            if (m_Loading != null) m_Loading.Show();
+            if (revealAfter)
+                HideOutgoingScene();                          // the water is opaque and hides the bar too
+            else if (m_Loading != null)
+                m_Loading.Show();
 
             ISceneService scenes = ServiceLocator.GetService<ISceneService>();
             scenes.LoadScene(
                 sceneName,
-                p => { if (m_Loading != null) m_Loading.SetProgress(p); },
+                p => { if (!revealAfter && m_Loading != null) m_Loading.SetProgress(p); },
                 () =>
                 {
-                    if (m_Loading != null) m_Loading.Hide();
                     onLoaded?.Invoke();
-                    if (revealAfter && m_Water != null) m_Water.Reveal(() => IsTransitioning = false);
-                    else IsTransitioning = false;
+                    StartCoroutine(FinishRoutine(revealAfter));
                 });
+        }
+
+        /// <summary>
+        /// Uncovers the new scene once its load spike has passed. Activation, asset clean-up and the
+        /// first render land on the frames right after a load; revealing during them made the wipe
+        /// skip most of its animation.
+        /// </summary>
+        private IEnumerator FinishRoutine(bool reveal)
+        {
+            float deadline = Time.realtimeSinceStartup + MaxSettleTime;
+            // unscaledDeltaTime describes the previous frame, so the first two only report the spike.
+            yield return null;
+            yield return null;
+            while (Time.realtimeSinceStartup < deadline
+                   && (Time.unscaledDeltaTime > SettledFrameTime || IsPoolPrewarming()))
+                yield return null;
+
+            if (m_Loading != null) m_Loading.Hide();
+            if (reveal && m_Water != null) m_Water.Reveal(() => IsTransitioning = false);
+            else IsTransitioning = false;
+        }
+
+        private static bool IsPoolPrewarming() =>
+            ObjectPoolManager.Instance != null && ObjectPoolManager.Instance.IsPrewarming;
+
+        /// <summary>
+        /// Stops the covered scene's cameras drawing a scene nobody can see, leaving that time for the
+        /// load. The cameras stay enabled so Camera.main keeps working until the scene unloads.
+        /// </summary>
+        private static void HideOutgoingScene()
+        {
+            foreach (Camera cam in Camera.allCameras)
+                cam.cullingMask = 0;
         }
     }
 }

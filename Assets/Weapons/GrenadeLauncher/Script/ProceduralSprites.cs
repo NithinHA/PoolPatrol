@@ -90,7 +90,9 @@ namespace Weapon
             texture.SetPixels32(pixels);
             texture.Apply(false, true);
 
-            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, Size, Size), new Vector2(0.5f, 0.5f), Size);
+            // FullRect skips the slow outline tracing the default Tight mesh needs.
+            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, Size, Size), new Vector2(0.5f, 0.5f), Size,
+                0, SpriteMeshType.FullRect);
             sprite.name = name;
             sprite.hideFlags = HideFlags.DontSave;
             return sprite;

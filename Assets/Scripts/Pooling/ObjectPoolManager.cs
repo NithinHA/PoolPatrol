@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
@@ -19,7 +20,7 @@ namespace Pooling
         {
             public PoolableItemType Type;
             public GameObject Prefab;
-            [Tooltip("Objects created up front when the scene loads, so the first uses in a fight don't instantiate.")]
+            [Tooltip("Objects created over the first frames after the scene loads, so the first uses in a fight don't instantiate.")]
             public int DefaultCapacity = 10;
             [Tooltip("Most inactive objects kept. Extras returned beyond this are destroyed.")]
             public int MaxSize = 50;
@@ -27,7 +28,16 @@ namespace Pooling
 
         [SerializeField] private List<PoolConfig> m_PoolConfigs = new();
 
+        // Main-thread time spent creating pooled objects per frame while prewarming.
+        private const float PrewarmBudgetSeconds = 0.006f;
+
         private readonly Dictionary<PoolableItemType, ObjectPool<IPoolableObject>> m_Pools = new();
+
+        /// <summary>
+        /// True while the pools are still being filled. Spawning already works (missing objects are
+        /// created on demand); the scene transition waits for this so the filling stays hidden.
+        /// </summary>
+        public bool IsPrewarming { get; private set; }
 
         private void Awake()
         {
@@ -39,6 +49,7 @@ namespace Pooling
 
             Instance = this;
             InitializePools();
+            StartCoroutine(PrewarmRoutine());
         }
 
         private void InitializePools()
@@ -60,24 +71,43 @@ namespace Pooling
                 );
 
                 m_Pools[config.Type] = pool;
-                Prewarm(pool, capturedConfig, poolContainer.transform);
             }
         }
 
         /// <summary>
         /// Unity's ObjectPool treats defaultCapacity as a size hint only and creates objects lazily.
-        /// Fill it now, while the scene loads, so a fight never pays for the first instantiations.
+        /// Fill the pools right after the scene loads, so a fight never pays for the first
+        /// instantiations, but a few objects per frame: doing it all in Awake made the load spike worse.
         /// </summary>
-        private void Prewarm(ObjectPool<IPoolableObject> pool, PoolConfig config, Transform parent)
+        private IEnumerator PrewarmRoutine()
         {
-            int count = Mathf.Min(config.DefaultCapacity, config.MaxSize);
-            for (int i = 0; i < count; i++)
+            IsPrewarming = true;
+            // The activation frame is already the heaviest one.
+            yield return null;
+
+            float frameStart = Time.realtimeSinceStartup;
+            foreach (PoolConfig config in m_PoolConfigs)
             {
-                IPoolableObject item = CreatePooledObject(config, parent);
-                if (item == null)
-                    return;
-                pool.Release(item);
+                ObjectPool<IPoolableObject> pool = m_Pools[config.Type];
+                Transform parent = transform.Find($"Pool_{config.Type}");
+                int target = Mathf.Min(config.DefaultCapacity, config.MaxSize);
+
+                // Gameplay may already be spawning, so count what exists rather than what we made.
+                for (int made = pool.CountAll; made < target; made++)
+                {
+                    IPoolableObject item = CreatePooledObject(config, parent);
+                    if (item == null)
+                        break;
+                    pool.Release(item);
+
+                    if (Time.realtimeSinceStartup - frameStart < PrewarmBudgetSeconds)
+                        continue;
+                    yield return null;
+                    frameStart = Time.realtimeSinceStartup;
+                }
             }
+
+            IsPrewarming = false;
         }
 
         public bool HasPool(PoolableItemType type) => m_Pools.ContainsKey(type);

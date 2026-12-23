@@ -18,6 +18,12 @@ namespace UI.Transition
         /// </summary>
         public abstract void Cover(Vector2 screenOrigin, Action onComplete);
 
+        /// <summary>
+        /// Does any one-off setup (shader compilation, generated textures) ahead of time, so the first
+        /// <see cref="Cover"/> doesn't hitch. Called once behind the boot splash. Optional.
+        /// </summary>
+        public virtual void Prewarm() { }
+
         /// <summary>Recedes to reveal the scene behind, then hides itself.</summary>
         public abstract void Reveal(Action onComplete = null);
     }

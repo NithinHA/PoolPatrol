@@ -10,6 +10,9 @@ namespace PTL.Framework
 {
     public class Bootstrap : Singleton<Bootstrap>
     {
+        // Unity caps phones at 30 fps unless told otherwise.
+        private const int TargetFrameRate = 60;
+
         [Header("Content")]
         [Tooltip("Every ability the Pool Goddess can offer. Assign the AbilityDatabase asset.")]
         [SerializeField] private Abilities.AbilityDatabase m_AbilityDatabase;
@@ -33,6 +36,7 @@ namespace PTL.Framework
         protected override void Awake()
         {
             base.Awake();
+            Application.targetFrameRate = TargetFrameRate;
             InitializeAllServices(m_Arenas, m_LoadoutCatalog, m_ShopCatalog, m_RewardPopupPrefab, () => StartCoroutine(OnInitialized()));
             ConfigureServices();
         }
