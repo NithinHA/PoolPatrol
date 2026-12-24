@@ -1,20 +1,17 @@
-using System.Collections.Generic;
 using Player;
 using UnityEngine;
 
 namespace UI.HUD
 {
     /// <summary>
-    /// Manages heart icons in the Lives panel.
-    /// Subscribes to PlayerHealth.OnHealthChanged and animates hearts accordingly.
-    /// Attach to the LivesPanel GameObject (parent of all HeartIcon children).
+    /// Feeds the local player's lives to the lane rope HUD.
+    /// Subscribes to PlayerHealth.OnHealthChanged; <see cref="LaneRopeGraphic"/> does the drawing.
     /// </summary>
     public class LivesPanel : MonoBehaviour
     {
-        [SerializeField] private HeartIcon m_HeartIconPrefab;
+        [SerializeField] private LaneRopeGraphic m_Rope;
 
         private PlayerHealth _health;
-        private readonly List<HeartIcon> _icons = new List<HeartIcon>();
 
         private void Start()
         {
@@ -29,7 +26,7 @@ namespace UI.HUD
             _health = localPlayer.PlayerHealth;
             _health.OnHealthChanged += OnHealthChanged;
 
-            BuildIcons(_health.MaxHealth, _health.CurrentHealth);
+            m_Rope.SetLives(_health.CurrentHealth, _health.MaxHealth, animate: false);
         }
 
         private void OnDestroy()
@@ -38,49 +35,7 @@ namespace UI.HUD
                 _health.OnHealthChanged -= OnHealthChanged;
         }
 
-        // ── Initialization ──────────────────────────────────────────────────
-
-        /// <summary>Spawns icons to match MaxHealth; shows only CurrentHealth of them.</summary>
-        private void BuildIcons(int maxHealth, int currentHealth)
-        {
-            // Spawn any missing icons
-            while (_icons.Count < maxHealth)
-            {
-                HeartIcon icon = Instantiate(m_HeartIconPrefab, transform);
-                _icons.Add(icon);
-            }
-
-            // Set correct visibility without animation on first build
-            for (int i = 0; i < _icons.Count; i++)
-            {
-                if (i < currentHealth)
-                    _icons[i].Appear(animate: false);
-                else
-                    _icons[i].Disappear(animate: false);
-            }
-        }
-
-        // ── Event handler ───────────────────────────────────────────────────
-
-        private void OnHealthChanged(int newHealth, int maxHealth)
-        {
-            // Grow icon list if MaxHealth increased (e.g. pickup)
-            while (_icons.Count < maxHealth)
-            {
-                HeartIcon icon = Instantiate(m_HeartIconPrefab, transform);
-                _icons.Add(icon);
-            }
-
-            for (int i = 0; i < _icons.Count; i++)
-            {
-                bool shouldBeVisible = i < newHealth;
-                bool isVisible       = _icons[i].IsActive;
-
-                if (shouldBeVisible && !isVisible)
-                    _icons[i].Appear(animate: true);
-                else if (!shouldBeVisible && isVisible)
-                    _icons[i].Disappear(animate: true);
-            }
-        }
+        private void OnHealthChanged(int newHealth, int maxHealth) =>
+            m_Rope.SetLives(newHealth, maxHealth, animate: true);
     }
 }

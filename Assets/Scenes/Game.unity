@@ -8009,11 +8009,10 @@ GameObject:
   m_Component:
   - component: {fileID: 799830644}
   - component: {fileID: 799830647}
-  - component: {fileID: 799830646}
+  - component: {fileID: 1799830662}
+  - component: {fileID: 1799830661}
   - component: {fileID: 799830650}
-  - component: {fileID: 799830651}
   - component: {fileID: 799830652}
-  - component: {fileID: 799830653}
   m_Layer: 5
   m_Name: Lives
   m_TagString: Untagged
@@ -8038,9 +8037,9 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
   m_AnchoredPosition: {x: 64, y: 0}
-  m_SizeDelta: {x: 0, y: 76}
+  m_SizeDelta: {x: 400, y: 76}
   m_Pivot: {x: 0, y: 0.5}
---- !u!114 &799830646
+--- !u!114 &1799830661
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8049,7 +8048,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 799830643}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Script: {fileID: 11500000, guid: 4135fab4fd4269f409a7d1c4360e5c5c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
@@ -8060,16 +8059,36 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 2031975436, guid: 0a698dba4ecbbf34ab6d93fb9c5fbbf7, type: 3}
-  m_Type: 1
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1.7
+  m_Buoy: {fileID: 186714776, guid: 0b60be8b324a4855a5a79a1e75fae3b0, type: 3}
+  m_BuoyShine: {fileID: 41249784, guid: 0b60be8b324a4855a5a79a1e75fae3b0, type: 3}
+  m_Rope: {fileID: 58322007, guid: 0b60be8b324a4855a5a79a1e75fae3b0, type: 3}
+  m_Knot: {fileID: 247090030, guid: 0b60be8b324a4855a5a79a1e75fae3b0, type: 3}
+  m_EndFloat: {fileID: 159703558, guid: 0b60be8b324a4855a5a79a1e75fae3b0, type: 3}
+  m_Drop: {fileID: 115988027, guid: 0b60be8b324a4855a5a79a1e75fae3b0, type: 3}
+--- !u!223 &1799830662
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 799830643}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+  m_TargetDisplay: 0
 --- !u!222 &799830647
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -8090,33 +8109,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a7d6a7a7ba4686747b6d0bc4675420df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_HeartIconPrefab: {fileID: 5662777216973648567, guid: 0480bb51d80d40e4cb95976700aa0b38, type: 3}
---- !u!114 &799830651
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 799830643}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Padding:
-    m_Left: 80
-    m_Right: 24
-    m_Top: 0
-    m_Bottom: 0
-  m_ChildAlignment: 3
-  m_Spacing: 6
-  m_ChildForceExpandWidth: 0
-  m_ChildForceExpandHeight: 0
-  m_ChildControlWidth: 0
-  m_ChildControlHeight: 0
-  m_ChildScaleWidth: 0
-  m_ChildScaleHeight: 0
-  m_ReverseArrangement: 0
+  m_Rope: {fileID: 1799830661}
 --- !u!114 &799830652
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8130,20 +8123,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_TargetId: 1
---- !u!114 &799830653
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 799830643}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
-  m_HorizontalFit: 2
-  m_VerticalFit: 0
 --- !u!1 &802217015
 GameObject:
   m_ObjectHideFlags: 0
