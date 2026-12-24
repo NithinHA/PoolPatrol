@@ -116,6 +116,12 @@ namespace Enemy.Attack
         /// </summary>
         protected virtual Vector2 GetAimPoint() => Target.position;
 
+        /// <summary>
+        /// Checked once the charge is due to lock its aim (only with <see cref="m_AimLockTime"/> > 0).
+        /// While false, the charge holds and keeps tracking.
+        /// </summary>
+        protected virtual bool CanLockAim => true;
+
         /// <summary>Seconds left in the current state (until the strike, while charging).</summary>
         protected float StateTimeLeft => _stateTimer;
 
@@ -173,7 +179,10 @@ namespace Enemy.Attack
                 }
 
                 // Set before the last refresh, so GetAimPoint can pick a different point to lock onto.
-                IsAimLocked = m_AimLockTime > 0f && _stateTimer <= m_AimLockTime;
+                bool isLockDue = m_AimLockTime > 0f && _stateTimer <= m_AimLockTime;
+                IsAimLocked = isLockDue && CanLockAim;
+                if (isLockDue && !IsAimLocked)
+                    _stateTimer = m_AimLockTime;    // wait here, so the lock always gets its full time
                 RefreshAim();
                 TrackTarget();
                 if (IsAimLocked)

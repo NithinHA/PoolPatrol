@@ -22,10 +22,13 @@ namespace Enemy.Spawn
         [Tooltip("Share of the rise spent fading in.")]
         [Range(0.05f, 1f)] [SerializeField] private float m_FadeInPortion = 0.6f;
 
+        [Tooltip("Share of the rise after which shots can hit it. It stays harmless to touch until fully up.")]
+        [Range(0f, 1f)] [SerializeField] private float m_HittableFrom = 0.3f;
+
         [Tooltip("Ripples emitted as it breaks the surface.")]
         [Min(0)] [SerializeField] private int m_SplashRipples = 2;
 
-        public override void Play(Action onComplete)
+        public override void Play(Action onSurfaced, Action onComplete)
         {
             if (m_Visual == null)
             {
@@ -36,13 +39,15 @@ namespace Enemy.Spawn
 
             m_Visual.SetState(1f, m_StartVisibility);
 
-            DOTween.Sequence()
+            Entrance = DOTween.Sequence();
+            Entrance
                 .AppendInterval(m_StartDelay + m_RiseDuration)
                 .InsertCallback(m_StartDelay, () =>
                 {
                     m_Visual.DiveTo(0f, m_RiseDuration, m_RiseEase);
                     m_Visual.FadeTo(1f, m_RiseDuration * m_FadeInPortion);
                 })
+                .InsertCallback(m_StartDelay + m_RiseDuration * m_HittableFrom, () => onSurfaced?.Invoke())
                 .OnComplete(() =>
                 {
                     if (m_SplashRipples > 0)
@@ -50,6 +55,13 @@ namespace Enemy.Spawn
                     onComplete?.Invoke();
                 })
                 .SetLink(gameObject);
+        }
+
+        public override void Cancel()
+        {
+            base.Cancel();
+            if (m_Visual != null)
+                m_Visual.SetState(0f, 1f);
         }
     }
 }

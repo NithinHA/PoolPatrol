@@ -9,6 +9,7 @@ namespace Enemy.Spawn
     /// frog, or a rock and its crab. The rider needs two transforms: <see cref="m_RiderJumpRoot"/>
     /// carries the leap arc, and the <see cref="m_Rider"/> visual under it handles the
     /// underwater-to-surface look, so the two animations never fight over one transform.
+    /// Shots can hit it from the moment the rider leaps.
     /// </summary>
     public class PlatformMountSpawn : EnemySpawnSequence
     {
@@ -32,7 +33,9 @@ namespace Enemy.Spawn
 
         [Min(0)] [SerializeField] private int m_SplashRipples = 2;
 
-        public override void Play(Action onComplete)
+        private Vector3 _seat;
+
+        public override void Play(Action onSurfaced, Action onComplete)
         {
             if (m_Platform == null || m_Rider == null || m_RiderJumpRoot == null)
             {
@@ -42,6 +45,7 @@ namespace Enemy.Spawn
             }
 
             Vector3 seat = m_RiderJumpRoot.localPosition;
+            _seat = seat;
             Vector3 seatScale = m_RiderJumpRoot.localScale;
 
             m_Platform.SetState(1f, 0f);
@@ -49,7 +53,8 @@ namespace Enemy.Spawn
             m_RiderJumpRoot.localPosition = seat + (Vector3)m_LaunchOffset;
 
             float jumpStart = m_PlatformRiseDuration + m_MountDelay;
-            Sequence sequence = DOTween.Sequence()
+            Entrance = DOTween.Sequence();
+            Entrance
                 .AppendInterval(jumpStart + m_JumpDuration)
                 .InsertCallback(0f, () =>
                 {
@@ -60,6 +65,7 @@ namespace Enemy.Spawn
                     Controller.WaterRippleParticleEmitter?.EmitParticles(1))
                 .InsertCallback(jumpStart, () =>
                 {
+                    onSurfaced?.Invoke();
                     // Out of the water fast, so it reads as a leap rather than a slow rise.
                     m_Rider.DiveTo(0f, m_JumpDuration * 0.4f, Ease.OutQuad);
                     m_Rider.FadeTo(1f, m_JumpDuration * 0.25f);
@@ -67,7 +73,7 @@ namespace Enemy.Spawn
                 })
                 .Insert(jumpStart, m_RiderJumpRoot.DOLocalJump(seat, m_JumpPower, 1, m_JumpDuration));
 
-            sequence
+            Entrance
                 .OnComplete(() =>
                 {
                     m_RiderJumpRoot.localPosition = seat;
@@ -80,6 +86,17 @@ namespace Enemy.Spawn
                     onComplete?.Invoke();
                 })
                 .SetLink(gameObject);
+        }
+
+        public override void Cancel()
+        {
+            // Null means it never started (or is missing its parts), so there is no pose to restore.
+            if (Entrance == null)
+                return;
+            base.Cancel();
+            m_Platform.SetState(0f, 1f);
+            m_Rider.SetState(0f, 1f);
+            m_RiderJumpRoot.localPosition = _seat;
         }
     }
 }

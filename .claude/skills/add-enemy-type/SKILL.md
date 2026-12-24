@@ -32,11 +32,13 @@ but are not referenced by any arena or the FTUE.
   `EnemySpawnSequence` / `EnemyDeathSequence`, the `Rigidbody2D` and its **hit colliders**
   (`m_HitColliders`, default: every `Collider2D` on the root). It is *ready* immediately unless it has a
   spawn sequence.
-- **Start** fires `OnAnyEnemySpawned`, then plays the spawn sequence; when it completes the enemy
-  becomes ready and fires `OnReady`.
+- **Start** fires `OnAnyEnemySpawned`, then plays the spawn sequence. Partway through (`onSurfaced`)
+  it can be shot; when it completes the enemy becomes ready and fires `OnReady`.
 - **Update / FixedUpdate** tick movement and attack only while ready and alive.
-- **`IsTargetable`** = ready && alive && hittable. Colliders are enabled exactly when targetable, so
-  emerging or submerged enemies can't be shot, bumped, or hit by a tongue. Components call
+- **`IsTargetable`** = surfaced && alive && hittable. Colliders are enabled exactly when targetable, so
+  deep or submerged enemies can't be shot, bumped, or hit by a tongue. While spawning, the colliders'
+  `excludeLayers` lets only bullets touch them; the player is let through until the enemy is ready and
+  no longer overlaps them, so spawning on the player never hurts. Components call
   `Controller.SetHittable(false/true)` (e.g. a turtle diving). Aim assist and anything that picks
   targets must check `IsTargetable`, not just `IsDead`.
 - **`Die(EnemyDeathParameters)`** marks dead, registers the kill, emits ripples, runs `IOnDeathEffect`s,
@@ -80,8 +82,9 @@ GameObject inactive in the prefab.
 To lock onto where a moving target will be, override `GetAimPoint()` (its last call has `IsAimLocked` set)
 and use `ImpulseMover.PredictPosition(seconds)`; `EnemyTongueAttack` is the example.
 
-**Spawn sequence (`Enemy.Spawn`)** — `EnemySpawnSequence.Play(Action onComplete)`, runs after the
-arena's spawn burst. `RiseFromWaterSpawn` (fade/rise a `SubmergeVisual` from depth 1 to 0) and
+**Spawn sequence (`Enemy.Spawn`)** — `EnemySpawnSequence.Play(Action onSurfaced, Action onComplete)`, runs
+after the arena's spawn burst. Call `onSurfaced` once it is visible enough to shoot, assign the tween to
+`Entrance`, and override `Cancel()` (killed mid-spawn) to leave the visuals at their surfaced pose. `RiseFromWaterSpawn` (fade/rise a `SubmergeVisual` from depth 1 to 0) and
 `PlatformMountSpawn` (raise a platform, then a rider leaps onto it).
 
 **Death sequence (`Enemy.Death`)** — `EnemyDeathSequence.Play(params, Action onComplete)`.

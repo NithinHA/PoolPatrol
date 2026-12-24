@@ -29,7 +29,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Ambient: 0.62
+    - _Ambient: 0.4
     - _CopingBevel: 0.55
     - _CopingShadowWidth: 0.25
     - _CopingTileLength: 1.9

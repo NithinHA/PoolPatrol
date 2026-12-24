@@ -7,9 +7,11 @@ namespace Enemy.Attack
 {
     /// <summary>
     /// A frog's tongue lash. While charging, the frog turns toward the player and its throat pulses,
-    /// faster and faster, with a faint aim line showing where it is looking. For the last moment of
-    /// the charge the aim locks onto where the player will be when the tongue arrives, so keeping
-    /// course gets hit and changing it dodges: the line turns red, a ring marks the target, the frog leans back
+    /// faster and faster, while an aim marker leaves its mouth and chases the player at a limited
+    /// speed. The aim can only lock once the marker has caught the player, so a dodge that throws it
+    /// off makes the frog catch up again first. For the last moment of the charge the aim locks onto
+    /// where the player will be when the tongue arrives, so keeping course gets hit and changing it
+    /// dodges: the line turns red, a ring marks the target, the frog leans back
     /// and flashes. Then it lunges and the tongue shoots out along the locked aim (so it can be
     /// dodged), and
     /// the first player or enemy it touches is hit: the player loses a life, an enemy dies and the
@@ -40,8 +42,16 @@ namespace Enemy.Attack
         [SerializeField] private float m_RetractSpeed = 14f;
         [SerializeField] private float m_HitRadius = 0.15f;
 
-        [Header("Prediction")]
-        [Tooltip("The aim follows the player, then locks this far toward where the player will be when " +
+        [Header("Aim marker")]
+        [Tooltip("How fast the marker chases the player, in units per second. Keep it above the player's " +
+                 "drift (3) or it never catches up, and below the kick of a shot (16) so a dodge shakes it off.")]
+        [SerializeField] private float m_MarkerSpeed = 5f;
+        [Tooltip("The marker is on the player while it is this close to their centre.")]
+        [SerializeField] private float m_CatchDistance = 0.1f;
+        [Tooltip("Seconds the marker has to stay on the player before the aim may lock. Stops a dodge that " +
+                 "merely passes through the marker from counting as caught.")]
+        [SerializeField] private float m_SettleTime = 0.12f;
+        [Tooltip("Once the marker has caught the player, the aim locks this far toward where the player will be when " +
                  "the tongue arrives. 1 = exactly there, 0 = where the player is at that moment.")]
         [Range(0f, 1f)] [SerializeField] private float m_LeadAmount = 1f;
 
@@ -87,6 +97,8 @@ namespace Enemy.Attack
         private float _pulsePhase;
         private float _breathPhase;
         private float _lockedTargetDistance;
+        private Vector2 _marker;                 // chases the target while charging
+        private float _markerOnTargetTime;
         private Vector2 _aimPoint;
         private Transform _leadTarget;           // the target the two below belong to
         private ImpulseMover _targetMover;
@@ -111,10 +123,23 @@ namespace Enemy.Attack
 
         protected override Vector2 GetAimPoint()
         {
-            // Follows the player; only the point it finally locks onto is predicted.
-            bool isLocking = State == AttackState.Charging && IsAimLocked;
-            _aimPoint = isLocking ? PredictTargetAtImpact(StateTimeLeft) : Target.position;
+            if (State != AttackState.Charging)
+                _aimPoint = Target.position;
+            else
+                _aimPoint = IsAimLocked ? PredictTargetAtImpact(StateTimeLeft) : _marker;
             return _aimPoint;
+        }
+
+        /// <summary>The frog can't commit until its marker has settled on the player.</summary>
+        protected override bool CanLockAim => _markerOnTargetTime >= m_SettleTime;
+
+        private void ChaseWithMarker(float deltaTime)
+        {
+            if (Target == null)
+                return;
+            _marker = Vector2.MoveTowards(_marker, Target.position, m_MarkerSpeed * deltaTime);
+            bool isOnTarget = Vector2.Distance(_marker, Target.position) <= m_CatchDistance;
+            _markerOnTargetTime = isOnTarget ? _markerOnTargetTime + deltaTime : 0f;
         }
 
         /// <summary>Where the target will be when a strike starting in <paramref name="delay"/> seconds gets to it.</summary>
@@ -155,6 +180,8 @@ namespace Enemy.Attack
         protected override void OnChargeStarted()
         {
             _pulsePhase = 0f;
+            _marker = MouthPosition(AimDirection);
+            _markerOnTargetTime = 0f;
             if (m_Telegraph != null)
                 m_Telegraph.Show();
         }
@@ -187,16 +214,24 @@ namespace Enemy.Attack
             if (m_Telegraph != null)
             {
                 Vector2 mouth = MouthPosition(AimDirection);
-                float targetDistance = IsAimLocked || Target == null
-                    ? _lockedTargetDistance
-                    : Vector2.Distance(_aimPoint, mouth);
-                m_Telegraph.SetAim(mouth, AimDirection, m_Reach, targetDistance);
+                if (IsAimLocked)
+                {
+                    m_Telegraph.SetAim(mouth, AimDirection, m_Reach, _lockedTargetDistance);
+                }
+                else
+                {
+                    // The line only reaches as far as the marker, so it shows how close it is to catching up.
+                    float markerDistance = Mathf.Max(0f, Vector2.Dot(_marker - mouth, AimDirection));
+                    m_Telegraph.SetAim(mouth, AimDirection, markerDistance, markerDistance);
+                }
             }
         }
 
-        /// <summary>Idle breathing, and easing back from the swell / lunge when not charging.</summary>
+        /// <summary>Charging: moves the aim marker. Otherwise: breathing, and easing back from the swell / lunge.</summary>
         protected override void OnTick(float deltaTime)
         {
+            if (State == AttackState.Charging && !IsAimLocked)
+                ChaseWithMarker(deltaTime);
             if (State == AttackState.Charging || m_InflateTarget == null)
                 return;
 

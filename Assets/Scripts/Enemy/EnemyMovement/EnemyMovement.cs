@@ -76,6 +76,9 @@ namespace Enemy.Movement
         {
             if (Controller == null || Controller.RigidBody == null || direction.sqrMagnitude < 0.0001f)
                 return;
+            // Still spawning: nothing ticks the knockback down yet, so a push would drift forever.
+            if (!Controller.IsReady)
+                return;
 
             _knockbackTimeRemaining = m_KnockbackRecoveryTime;
             Controller.RigidBody.linearVelocity = direction.normalized * pushBackForce;
