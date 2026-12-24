@@ -20,6 +20,9 @@ namespace SpawningLogic
                  "player in the main menu with the next arena unlocked. At most one arena should set this.")]
         public bool IsTraining;
 
+        [Tooltip("Props and pool materials spawned around the pool for this arena. Empty = the default pool.")]
+        public ArenaEnvironment Environment;
+
         [Tooltip("Ordered list of levels (up to 5). Each entry is the spawn config for that level.")]
         public List<ArenaSpawnConfigSO> Levels = new();
 

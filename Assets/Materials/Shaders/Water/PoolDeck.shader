@@ -13,6 +13,12 @@ Shader "PoolPatrol/PoolDeck"
         _CopingBevel ("Bevel Portion", Range(0.05, 1)) = 0.55
         _CopingGroutColor ("Coping Grout", Color) = (0.74, 0.69, 0.62, 1)
 
+        [Header(Drain Grating Between Coping And Deck)]
+        _GutterWidth ("Grating Width (0 = none)", Float) = 0
+        _GutterSlat ("Slat Spacing", Float) = 0.16
+        _GutterColor ("Slat Color", Color) = (0.86, 0.83, 0.77, 1)
+        _GutterGapColor ("Gap Color", Color) = (0.36, 0.34, 0.33, 1)
+
         [Header(Deck)]
         _DeckTex ("Deck Texture (optional, tileable)", 2D) = "white" {}
         _DeckTexScale ("Deck Texture Size (world units)", Float) = 4
@@ -22,6 +28,14 @@ Shader "PoolPatrol/PoolDeck"
         _DeckColorB ("Deck Color B", Color) = (0.88, 0.74, 0.58, 1)
         _DeckGroutColor ("Deck Grout", Color) = (0.78, 0.66, 0.52, 1)
         _DeckGroutWidth ("Deck Grout Width", Range(0, 0.2)) = 0.02
+
+        [Header(Deck Extras)]
+        _DeckTop ("Deck Ends At World Y (backdrop shows above)", Float) = 1000
+        _DeckTrimColor ("Trim Along That End", Color) = (0.30, 0.26, 0.32, 1)
+        _PlankOffset ("Side Planks Start This Far From The Water (large = none)", Float) = 1000
+        _PlankWidth ("Plank Width", Float) = 0.42
+        _PlankColorA ("Plank Color A", Color) = (0.50, 0.31, 0.22, 1)
+        _PlankColorB ("Plank Color B", Color) = (0.42, 0.25, 0.18, 1)
 
         [Header(Lighting)]
         _Ambient ("Ambient", Range(0, 1)) = 0.62
@@ -56,6 +70,12 @@ Shader "PoolPatrol/PoolDeck"
                 float  _DeckTexScale, _DeckTexWeight, _DeckTileSize;
                 half4  _DeckColorA, _DeckColorB, _DeckGroutColor;
                 float  _DeckGroutWidth;
+                float  _GutterWidth, _GutterSlat;
+                half4  _GutterColor, _GutterGapColor;
+                float  _DeckTop;
+                half4  _DeckTrimColor;
+                float  _PlankOffset, _PlankWidth;
+                half4  _PlankColorA, _PlankColorB;
                 float  _Ambient, _SunStrength, _CopingShadowWidth;
             CBUFFER_END
 
@@ -83,7 +103,7 @@ Shader "PoolPatrol/PoolDeck"
                 float2 p = i.positionWS.xy;
                 float sdf = PoolSDF(p);
                 float aa = max(fwidth(sdf), 1e-4);
-                half alpha = smoothstep(-aa, aa, sdf);
+                half alpha = smoothstep(-aa, aa, sdf) * step(p.y, _DeckTop);
                 clip(alpha - 0.001);
 
                 float2 n = PoolNormal(p);
@@ -112,10 +132,45 @@ Shader "PoolPatrol/PoolDeck"
                 // Pavers are slightly domed: a touch of light on their sun side, shade on the other.
                 float2 df = frac(dg) - 0.5;
                 deck *= 1.0 + dot(df, -_PoolSun.xy) * 0.1;
-                float2 duv = p / _DeckTexScale;
+                float2 duv = p / _DeckTexScale * _DeckTex_ST.xy + _DeckTex_ST.zw;
                 half3 deckTex = SAMPLE_TEXTURE2D_GRAD(_DeckTex, sampler_DeckTex, frac(duv), ddx(duv), ddy(duv)).rgb;
                 deck = lerp(deck, deckTex, _DeckTexWeight);
                 deck = lerp(deck, _DeckGroutColor.rgb, GroutMask(dg, _DeckGroutWidth) * (1.0 - _DeckTexWeight));
+
+                // Wooden side decking: boards running up the screen, with staggered ends.
+                float side = abs(p.x - _PoolRect.x) - _PoolRect.z - _PlankOffset;
+                if (side > 0.0)
+                {
+                    float2 pg = float2(p.x / _PlankWidth, p.y / 5.0);
+                    pg.y += PoolHash21(floor(pg.xx));
+                    half3 plank = lerp(_PlankColorA.rgb, _PlankColorB.rgb, PoolHash21(floor(pg)));
+                    #if !defined(_POOL_LOW)
+                        plank *= 0.92 + 0.16 * PoolNoise(p * float2(9.0, 0.9));
+                    #endif
+                    float2 pf = frac(pg);
+                    float gap = min(min(pf.x, 1.0 - pf.x) * _PlankWidth, min(pf.y, 1.0 - pf.y) * 5.0);
+                    float gapAA = max(fwidth(p.x), 1e-4) * 1.5;
+                    deck = plank * lerp(0.55, 1.0, smoothstep(0.012, 0.012 + gapAA, gap));
+                    deck = lerp(_DeckTrimColor.rgb, deck, smoothstep(0.05, 0.05 + gapAA, side));
+                }
+
+                // Drain grating hugging the coping, with a thin frame on both sides.
+                float gd = sdf - _CopingWidth;
+                if (gd < _GutterWidth)
+                {
+                    float gg = dot(p, tangent) / _GutterSlat;
+                    float ggAA = max(fwidth(dot(p, tangent)) / _GutterSlat, 1e-4);
+                    float slat = smoothstep(0.24 - ggAA, 0.24 + ggAA, abs(frac(gg) - 0.5));
+                    float frame = min(gd, _GutterWidth - gd);
+                    float inFrame = 1.0 - smoothstep(0.07, 0.07 + aa * 1.5, frame);
+                    // In the rounded corners straight slats would fan out, so those pieces are solid.
+                    deck = lerp(_GutterGapColor.rgb, _GutterColor.rgb, saturate(max(max(slat, inFrame), PoolInCorner(p) * 0.85)));
+                    deck *= 1.0 - 0.18 * (1.0 - smoothstep(0.0, 0.05, frame));
+                }
+
+                // Raised trim where the deck ends in front of a backdrop.
+                deck = lerp(deck, _DeckTrimColor.rgb, step(_DeckTop - 0.28, p.y));
+
                 // The raised coping shades the deck right next to it on its shadow side.
                 float behind = saturate(dot(n, _PoolSun.xy));
                 deck *= 1.0 - 0.25 * behind * (1.0 - smoothstep(0.0, _CopingShadowWidth, sdf - _CopingWidth));

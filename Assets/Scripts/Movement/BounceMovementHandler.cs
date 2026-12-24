@@ -42,35 +42,7 @@ namespace Movement
         {
             Vector2 pos = transform.position;
             Vector2 vel = _lastVelocity;
-            bool bounced = false;
-
-            if (pos.x < Constants.EnvironmentConstants.X_MIN)
-            {
-                pos.x = Constants.EnvironmentConstants.X_MIN;
-                vel.x *= -1;
-                bounced = true;
-            }
-            else if (pos.x > Constants.EnvironmentConstants.X_MAX)
-            {
-                pos.x = Constants.EnvironmentConstants.X_MAX;
-                vel.x *= -1;
-                bounced = true;
-            }
-
-            if (pos.y < Constants.EnvironmentConstants.Y_MIN)
-            {
-                pos.y = Constants.EnvironmentConstants.Y_MIN;
-                vel.y *= -1;
-                bounced = true;
-            }
-            else if (pos.y > Constants.EnvironmentConstants.Y_MAX)
-            {
-                pos.y = Constants.EnvironmentConstants.Y_MAX;
-                vel.y *= -1;
-                bounced = true;
-            }
-
-            if (bounced)
+            if (PoolArea.Bounce(ref pos, ref vel))
             {
                 BounceOff(vel, pos);
             }

@@ -270,12 +270,7 @@ namespace Enemy.Movement
             away.Normalize();
 
             Vector2 pos = transform.position;
-            float xMin = Constants.EnvironmentConstants.X_MIN + m_EdgeMargin;
-            float xMax = Constants.EnvironmentConstants.X_MAX - m_EdgeMargin;
-            float yMin = Constants.EnvironmentConstants.Y_MIN + m_EdgeMargin;
-            float yMax = Constants.EnvironmentConstants.Y_MAX - m_EdgeMargin;
-            if ((pos.x <= xMin && away.x < 0f) || (pos.x >= xMax && away.x > 0f)) away.x = 0f;
-            if ((pos.y <= yMin && away.y < 0f) || (pos.y >= yMax && away.y > 0f)) away.y = 0f;
+            away = PoolArea.SlideAlongEdge(pos, away, m_EdgeMargin);
 
             // Cornered: slip out sideways, on whichever side leads toward the middle of the pool.
             if (away.sqrMagnitude < 0.01f)

@@ -546,12 +546,7 @@ namespace Ftue
         #region Lesson API: placement
 
         /// <summary>Keeps a point inside the area ducks may spawn in.</summary>
-        public static Vector2 ClampToPool(Vector2 p, float margin = 0.6f)
-        {
-            float w = Constants.EnvironmentConstants.SpawnWidth - margin;
-            float h = Constants.EnvironmentConstants.SpawnHeight - margin;
-            return new Vector2(Mathf.Clamp(p.x, -w, w), Mathf.Clamp(p.y, -h, h));
-        }
+        public static Vector2 ClampToPool(Vector2 p, float margin = 0.6f) => PoolArea.ClampToSpawn(p, margin);
 
         /// <summary>
         /// A spot <paramref name="distance"/> from the player, preferring <paramref name="direction"/>

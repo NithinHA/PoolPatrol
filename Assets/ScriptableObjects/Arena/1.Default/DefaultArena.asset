@@ -16,6 +16,8 @@ MonoBehaviour:
   Description: Shallow End
   CardPreview: {fileID: 21300000, guid: b520a79e1bd2a6647a02308aad5de3dd, type: 3}
   Arena: 1
+  IsTraining: 0
+  Environment: {fileID: 8734807602286411122, guid: 81b9ac83ae5992047aad4afae7ad61f6, type: 3}
   Levels:
   - {fileID: 11400000, guid: df863a69dfa3b4187a602520a874d62b, type: 2}
   - {fileID: 11400000, guid: acf4b91fdb58c42c98e43ebe1cd42f78, type: 2}

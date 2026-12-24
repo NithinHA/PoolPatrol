@@ -13391,6 +13391,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1374094913}
   - component: {fileID: 1374094914}
+  - component: {fileID: 1374094915}
   m_Layer: 0
   m_Name: PoolEnvironment
   m_TagString: Untagged
@@ -13444,6 +13445,23 @@ MonoBehaviour:
   m_BakeFloor: 1
   m_FloorMaterial: {fileID: 2100000, guid: 04049125fc07b3d4884626dea1a1f77a, type: 2}
   m_BakeMargin: 0.5
+--- !u!114 &1374094915
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1374094912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff9deaf37bc7715498fe87a8fae27260, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArenaEnvironmentLoader
+  m_Pool: {fileID: 1374094914}
+  m_FloorRenderer: {fileID: 489075514}
+  m_SurfaceRenderer: {fileID: 1034125253}
+  m_DeckRenderer: {fileID: 1228729264}
+  m_CameraConfiner: {fileID: 962866741}
 --- !u!1 &1378202102
 GameObject:
   m_ObjectHideFlags: 0

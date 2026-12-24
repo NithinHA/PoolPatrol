@@ -101,18 +101,13 @@ namespace Movement
         /// </summary>
         public Vector2 PredictPosition(float seconds)
         {
-            Vector2 position = _rb.position + _moveDirection * PredictDistance(seconds);
+            Vector2 displacement = _moveDirection * PredictDistance(seconds);
             if (!Constants.EnvironmentConstants.IsMovementWithinScreenBounds)
-                return position;
+                return _rb.position + displacement;
 
             // Same limits as CheckScreenBounce: whatever would go past an edge comes back from it.
-            return new Vector2(
-                Reflect(position.x, Constants.EnvironmentConstants.X_MIN, Constants.EnvironmentConstants.X_MAX),
-                Reflect(position.y, Constants.EnvironmentConstants.Y_MIN, Constants.EnvironmentConstants.Y_MAX));
+            return PoolArea.Travel(_rb.position, displacement);
         }
-
-        private static float Reflect(float value, float min, float max) =>
-            min + Mathf.PingPong(value - min, max - min);
 
         /// <summary>Distance covered in the given time: the rest of the current impulse, then cruising.</summary>
         private float PredictDistance(float seconds)
@@ -133,35 +128,7 @@ namespace Movement
             Vector2 pos = transform.position;
             Vector2 vel = _rb.linearVelocity;
 
-            bool bounced = false;
-
-            if (pos.x < Constants.EnvironmentConstants.X_MIN)
-            {
-                pos.x = Constants.EnvironmentConstants.X_MIN;
-                vel.x *= -1;
-                bounced = true;
-            }
-            else if (pos.x > Constants.EnvironmentConstants.X_MAX)
-            {
-                pos.x = Constants.EnvironmentConstants.X_MAX;
-                vel.x *= -1;
-                bounced = true;
-            }
-
-            if (pos.y < Constants.EnvironmentConstants.Y_MIN)
-            {
-                pos.y = Constants.EnvironmentConstants.Y_MIN;
-                vel.y *= -1;
-                bounced = true;
-            }
-            else if (pos.y > Constants.EnvironmentConstants.Y_MAX)
-            {
-                pos.y = Constants.EnvironmentConstants.Y_MAX;
-                vel.y *= -1;
-                bounced = true;
-            }
-
-            if (bounced)
+            if (PoolArea.Bounce(ref pos, ref vel))
             {
                 BounceOff(vel, pos);
             }

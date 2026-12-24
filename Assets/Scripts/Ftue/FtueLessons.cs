@@ -171,12 +171,13 @@ namespace Ftue
 
         private static Vector2 FarthestCorner(FtueDirector f)
         {
-            float w = Constants.EnvironmentConstants.SpawnWidth - 0.6f;
-            float h = Constants.EnvironmentConstants.SpawnHeight - 0.6f;
+            float w = PoolArea.SpawnExtents.x;
+            float h = PoolArea.SpawnExtents.y;
             Vector2 best = Vector2.zero;
             float bestD = -1f;
-            foreach (Vector2 c in new[] { new Vector2(w, h), new Vector2(-w, h), new Vector2(w, -h), new Vector2(-w, -h) })
+            foreach (Vector2 corner in new[] { new Vector2(w, h), new Vector2(-w, h), new Vector2(w, -h), new Vector2(-w, -h) })
             {
+                Vector2 c = FtueDirector.ClampToPool(corner);
                 float d = Vector2.Distance(c, f.PlayerPosition);
                 if (d > bestD) { bestD = d; best = c; }
             }

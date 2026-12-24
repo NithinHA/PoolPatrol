@@ -17,6 +17,7 @@ MonoBehaviour:
   CardPreview: {fileID: 21300000, guid: b520a79e1bd2a6647a02308aad5de3dd, type: 3}
   Arena: 1
   IsTraining: 1
+  Environment: {fileID: 5144507866511418621, guid: a839e25c7586df047bdf1c31aa53bc37, type: 3}
   Levels:
   - {fileID: 11400000, guid: 71571b942ad067944866deb48341511c, type: 2}
   - {fileID: 11400000, guid: 69c440fa0cd6fac45be634edc101ca8e, type: 2}

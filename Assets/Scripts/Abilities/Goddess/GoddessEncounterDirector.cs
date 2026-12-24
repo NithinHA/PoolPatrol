@@ -195,9 +195,6 @@ namespace Abilities.Goddess
         /// </summary>
         private Vector3 PickSpawnPosition()
         {
-            float halfWidth  = Constants.EnvironmentConstants.SpawnWidth  * m_CentralRegionFraction;
-            float halfHeight = Constants.EnvironmentConstants.SpawnHeight * m_CentralRegionFraction;
-
             PlayerController player = PlayerController.Local;
             bool hasPlayer = player != null;
             Vector2 playerPos = hasPlayer ? (Vector2)player.transform.position : Vector2.zero;
@@ -207,10 +204,7 @@ namespace Abilities.Goddess
 
             for (int i = 0; i < m_PlacementAttempts; i++)
             {
-                var candidate = new Vector3(
-                    UnityEngine.Random.Range(-halfWidth, halfWidth),
-                    UnityEngine.Random.Range(-halfHeight, halfHeight),
-                    0f);
+                Vector3 candidate = PoolArea.RandomSpawnPoint(m_CentralRegionFraction);
 
                 if (!hasPlayer)
                     return candidate;

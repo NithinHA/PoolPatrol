@@ -22,8 +22,10 @@ Shader "PoolPatrol/PoolFloor"
         _TileColorB ("Tile Color B", Color) = (0.60, 0.86, 0.94, 1)
         _GroutColor ("Grout Color", Color) = (0.86, 0.97, 1.0, 1)
         _GroutWidth ("Grout Width", Range(0, 0.2)) = 0.045
-        _FloorTex ("Floor Texture (optional, tileable)", 2D) = "white" {}
-        _FloorTexScale ("Floor Texture Size (world units)", Float) = 4
+        _FloorTex ("Floor Texture (optional)", 2D) = "white" {}
+        [Toggle] _FloorTexFit ("Fit Texture To Pool (off = repeat)", Float) = 0
+        _FloorTexScale ("Repeat Height (world units, Fit off)", Float) = 4
+        [Toggle] _FloorTexReplace ("Texture Replaces Tiles (off = multiplies them)", Float) = 0
         _FloorTexWeight ("Floor Texture Weight", Range(0, 1)) = 0
 
         [Header(Wall Face)]
@@ -40,7 +42,7 @@ Shader "PoolPatrol/PoolFloor"
         _RimShadowStrength ("Rim Shadow Strength", Range(0, 1)) = 0.45
 
         [Header(Caustics)]
-        _CausticsTex ("Caustics (tileable)", 2D) = "black" {}
+        [NoScaleOffset] _CausticsTex ("Caustics (tileable)", 2D) = "black" {}
         _CausticsColor ("Caustics Color (alpha = strength)", Color) = (0.9, 1, 1, 0.42)
         _CausticsScale ("Caustics Tile Size (world units)", Float) = 8
         _CausticsSpeed ("Caustics Speed", Float) = 0.08
@@ -78,8 +80,8 @@ Shader "PoolPatrol/PoolFloor"
                 float  _TileSize;
                 half4  _TileColorA, _TileColorB, _GroutColor;
                 float  _GroutWidth;
-                float4 _FloorTex_ST;
-                float  _FloorTexScale, _FloorTexWeight;
+                float4 _FloorTex_ST, _FloorTex_TexelSize;
+                float  _FloorTexFit, _FloorTexScale, _FloorTexReplace, _FloorTexWeight;
                 float4 _WallFace;
                 float  _WallHeight;
                 float4 _WallShade;
@@ -108,10 +110,17 @@ Shader "PoolPatrol/PoolFloor"
                 return lerp(col, _GroutColor.rgb, grout);
             }
 
+            // Fit: one copy covers the water area exactly, for pictures of a whole pool floor (lane lines).
+            // Repeat: copies _FloorTexScale tall, as wide as the picture's shape asks for, from the pool's
+            // lower-left corner. The material's Tiling and Offset then apply to either.
             half3 FloorTexture(float2 p)
             {
+                float2 corner = _PoolRect.xy - _PoolRect.zw;
+                float2 size = _FloorTexFit > 0.5
+                    ? _PoolRect.zw * 2.0
+                    : _FloorTexScale * float2(_FloorTex_TexelSize.z / max(_FloorTex_TexelSize.w, 1.0), 1.0);
+                float2 uv = (p - corner) / max(size, 1e-3) * _FloorTex_ST.xy + _FloorTex_ST.zw;
                 // Sampled with gradients from the unwrapped uv so a Clamp texture tiles without mip seams.
-                float2 uv = p / _FloorTexScale;
                 return SAMPLE_TEXTURE2D_GRAD(_FloorTex, sampler_FloorTex, frac(uv), ddx(uv), ddy(uv)).rgb;
             }
 
@@ -139,18 +148,21 @@ Shader "PoolPatrol/PoolFloor"
 
                 // Floor.
                 half3 floorCol = Tiles(fp / _TileSize);
-                floorCol = lerp(floorCol, floorCol * FloorTexture(fp) * 1.6, _FloorTexWeight);
+                half3 floorTex = FloorTexture(fp);
+                floorCol = lerp(floorCol, floorCol * floorTex * 1.6, _FloorTexWeight * (1.0 - _FloorTexReplace));
+                floorCol *= _WaterTint.rgb;
+                // A replacing texture is painted in its final underwater colour, so it skips the water tint.
+                floorCol = lerp(floorCol, floorTex, _FloorTexWeight * _FloorTexReplace);
 
                 // Wall face: tiles run along the edge and up the wall, getting darker towards the floor.
                 float2 tangent = float2(-n.y, n.x);
                 float2 wallG = float2(dot(fp, tangent) / _TileSize, faceV * _WallHeight);
-                half3 wallCol = Tiles(wallG) * lerp(_WallShade.x, _WallShade.y, faceV);
+                half3 wallCol = Tiles(wallG) * lerp(_WallShade.x, _WallShade.y, faceV) * _WaterTint.rgb;
 
                 half3 col = lerp(floorCol, wallCol, isFace);
 
                 // Water absorbs, more so away from the walls.
                 float floorDist = max(di - faceH, 0.0);
-                col *= _WaterTint.rgb;
                 col = lerp(col, _DeepColor.rgb, _DeepColor.a * saturate(floorDist / _DepthDistance));
 
                 // Shadow from the rim and deck, cast in the sun's direction.

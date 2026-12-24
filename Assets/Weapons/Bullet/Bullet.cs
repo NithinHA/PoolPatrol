@@ -48,6 +48,7 @@ namespace Weapon
 
         private int _piercesLeft;
         private int _bouncesLeft;
+        private float _lastBounceTime = -1f;
 
 #region Unity callbacks
 
@@ -75,6 +76,11 @@ namespace Weapon
         {
             if (other.gameObject.CompareTag(Constants.GameConstants.TAG_ScreenEdges))
             {
+                // Where a rounded corner meets a straight wall, both report the same hit.
+                if (_lastBounceTime == Time.fixedTime &&
+                    Vector2.Dot(m_Rb2D.linearVelocity, InwardNormal(other, transform.position)) > 0f)
+                    return;
+
                 // "Ricochet": bounce off the wall instead of dying, and treat the bounce point as a
                 // fresh origin so the bullet gets its full range again on the new leg.
                 if (_bouncesLeft > 0 && TryBounceOff(other))
@@ -162,10 +168,8 @@ namespace Weapon
         }
 
         /// <summary>
-        /// Reflects the bullet off an arena wall. The wall's inward normal is taken from whichever
-        /// face of its box the bullet is closest to, which is exact for the four axis-aligned edge
-        /// colliders and degrades gracefully for anything else. Returns false when the bullet has
-        /// no usable velocity to reflect.
+        /// Reflects the bullet off an arena wall. Returns false when the bullet has no usable velocity
+        /// to reflect.
         /// </summary>
         private bool TryBounceOff(Collider2D wall)
         {
@@ -184,12 +188,19 @@ namespace Weapon
 
             // The remaining-range check measures from the origin, so re-origin at the bounce.
             _startPosition = transform.position;
+            _lastBounceTime = Time.fixedTime;
             return true;
         }
 
-        /// <summary>Unit normal of the box face nearest <paramref name="point"/>, pointing away from the wall.</summary>
+        /// <summary>
+        /// Unit normal pointing away from the wall: of the curve for the pool's rounded corners, or of the
+        /// box face nearest <paramref name="point"/> for the straight walls.
+        /// </summary>
         private static Vector2 InwardNormal(Collider2D wall, Vector2 point)
         {
+            if (wall is PolygonCollider2D)
+                return -PoolArea.CornerOutward(point);
+
             Bounds bounds = wall.bounds;
             Vector2 offset = point - (Vector2)bounds.center;
             Vector2 extents = bounds.extents;

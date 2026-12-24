@@ -100,11 +100,7 @@ namespace Enemy.Movement
             // The pool's outer bounds (BounceMovementHandler's hard limits).
             Vector2 ahead = (Vector2)transform.position + Heading * m_WallLookahead;
             Vector2 reflected = Heading;
-            if (ahead.x < Constants.EnvironmentConstants.X_MIN || ahead.x > Constants.EnvironmentConstants.X_MAX)
-                reflected.x = -reflected.x;
-            if (ahead.y < Constants.EnvironmentConstants.Y_MIN || ahead.y > Constants.EnvironmentConstants.Y_MAX)
-                reflected.y = -reflected.y;
-            if (reflected != Heading)
+            if (PoolArea.Bounce(ref ahead, ref reflected))
             {
                 MoveDirection = reflected.normalized;
                 _avoidUntil = Time.time + 0.5f;

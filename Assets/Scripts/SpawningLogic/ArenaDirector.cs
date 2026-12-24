@@ -616,11 +616,6 @@ namespace SpawningLogic
             return total;
         }
 
-        private static Vector3 PickRandomPosition()
-        {
-            float x = UnityEngine.Random.Range(-Constants.EnvironmentConstants.SpawnWidth, Constants.EnvironmentConstants.SpawnWidth);
-            float y = UnityEngine.Random.Range(-Constants.EnvironmentConstants.SpawnHeight, Constants.EnvironmentConstants.SpawnHeight);
-            return new Vector3(x, y, 0);
-        }
+        private static Vector3 PickRandomPosition() => PoolArea.RandomSpawnPoint();
     }
 }

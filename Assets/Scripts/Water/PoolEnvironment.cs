@@ -34,6 +34,8 @@ public class PoolEnvironment : MonoBehaviour
     private static readonly int PoolBakedFloorId = Shader.PropertyToID("_PoolBakedFloor");
     private static readonly int PoolBakedRectId = Shader.PropertyToID("_PoolBakedRect");
 
+    private const float DegreesPerCornerStep = 6f;
+
     private const string BakedKeyword = "_POOL_BAKED";
     private const string LowKeyword = "_POOL_LOW";
     private const string BakePassName = "BakeStatic";
@@ -82,6 +84,8 @@ public class PoolEnvironment : MonoBehaviour
     private ISettingsService _settings;
     private RenderTexture _bakedFloor;
     private int _bakedHash;
+    private PolygonCollider2D _corners;
+    private Vector3 _cornersShape;
     private Bloom _bloom;
     private bool _bloomWasActive;
 
@@ -96,6 +100,7 @@ public class PoolEnvironment : MonoBehaviour
             if (_settings != null) _settings.OnSettingsChanged += OnSettingsChanged;
         }
         Publish();
+        FitCorners();
         ApplyQuality();
         RefreshBake();
     }
@@ -114,6 +119,7 @@ public class PoolEnvironment : MonoBehaviour
     {
         // Cheap enough to do every frame, and keeps edit-mode wall tweaks live.
         Publish();
+        FitCorners();
         RefreshBake();
     }
 
@@ -142,6 +148,97 @@ public class PoolEnvironment : MonoBehaviour
     {
         _bakedHash = 0;
         RefreshBake();
+    }
+
+    /// <summary>
+    /// Switches to an arena's own pool: fits the walls to the water's size and corners, and changes the
+    /// floor material. A null material or a negative radius keeps the current one.
+    /// </summary>
+    public void SetLook(Material floorMaterial, float cornerRadius, Vector2 waterSize)
+    {
+        MoveWalls(waterSize);
+        if (floorMaterial != null) m_FloorMaterial = floorMaterial;
+        if (cornerRadius >= 0f) m_CornerRadius = cornerRadius;
+        Publish();
+        FitCorners();
+        Rebake();
+    }
+
+    /// <summary>Publishes the pool's shape to the shaders now. Update does this every frame.</summary>
+    public void Refresh() => Publish();
+
+    private void MoveWalls(Vector2 size)
+    {
+        if (m_LeftWall == null || m_RightWall == null || m_TopWall == null || m_BottomWall == null)
+        {
+            m_ManualRect = new Rect(-size * 0.5f, size);
+            return;
+        }
+
+        Vector2 half = size * 0.5f;
+        // Each wall's inner face goes to the water's edge.
+        Shift(m_LeftWall, -half.x - WorldBounds(m_LeftWall).max.x, 0f);
+        Shift(m_RightWall, half.x - WorldBounds(m_RightWall).min.x, 0f);
+        Shift(m_BottomWall, 0f, -half.y - WorldBounds(m_BottomWall).max.y);
+        Shift(m_TopWall, 0f, half.y - WorldBounds(m_TopWall).min.y);
+
+        // Local X runs along every wall. Lengthen it if a bigger pool would leave a gap at the corners.
+        Lengthen(m_LeftWall, size.y);
+        Lengthen(m_RightWall, size.y);
+        Lengthen(m_BottomWall, size.x);
+        Lengthen(m_TopWall, size.x);
+    }
+
+    private static void Shift(BoxCollider2D wall, float x, float y) =>
+        wall.transform.position += new Vector3(x, y, 0f);
+
+    private static void Lengthen(BoxCollider2D wall, float span)
+    {
+        const float overlap = 0.88f;
+        if (wall.size.x < span + overlap) wall.size = new Vector2(span + overlap, wall.size.y);
+    }
+
+    /// <summary>
+    /// Fills the gap between the straight walls and the rounded corners with solid wall. Play mode only:
+    /// nothing collides in edit mode, and this way no extra object is saved in the scene.
+    /// </summary>
+    private void FitCorners()
+    {
+        if (!Application.isPlaying || m_LeftWall == null) return;
+
+        Vector2 half = WaterRect.size * 0.5f;
+        float radius = Mathf.Clamp(m_CornerRadius, 0f, Mathf.Min(half.x, half.y));
+        var shape = new Vector3(half.x, half.y, radius);
+        if (_corners != null && shape == _cornersShape) return;
+        _cornersShape = shape;
+
+        if (_corners == null)
+        {
+            // Tagged and layered like the walls, so everything treats it as one of them.
+            var corners = new GameObject("cube_corners") { tag = m_LeftWall.tag, layer = m_LeftWall.gameObject.layer };
+            corners.transform.SetParent(transform, false);
+            _corners = corners.AddComponent<PolygonCollider2D>();
+        }
+        _corners.transform.SetPositionAndRotation(WaterRect.center, Quaternion.identity);
+        _corners.enabled = radius > 0.01f;
+        if (!_corners.enabled) return;
+
+        int steps = Mathf.CeilToInt(90f / DegreesPerCornerStep);
+        _corners.pathCount = 4;
+        for (int corner = 0; corner < 4; corner++)
+        {
+            var side = new Vector2(corner == 0 || corner == 3 ? 1f : -1f, corner < 2 ? 1f : -1f);
+            var path = new Vector2[steps + 2];
+            for (int i = 0; i <= steps; i++)
+            {
+                float angle = Mathf.PI * 0.5f * i / steps;
+                var arc = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                path[i] = Vector2.Scale(half - Vector2.one * radius + arc * radius, side);
+            }
+            // Reaches into the walls, so no gap or thin sliver is left where the curve meets them.
+            path[steps + 1] = Vector2.Scale(half + Vector2.one * 0.5f, side);
+            _corners.SetPath(corner, path);
+        }
     }
 
     // Fires for every setting (volume too); the bake only re-renders if its resolution changed.

@@ -16,6 +16,8 @@ MonoBehaviour:
   Description: Ritz Ripple
   CardPreview: {fileID: 21300000, guid: 57d57b6b1ec69ac48bb07166499e04d2, type: 3}
   Arena: 2
+  IsTraining: 0
+  Environment: {fileID: 1368640098180891112, guid: 50a57894792beb1468360a98c054c51b, type: 3}
   Levels:
   - {fileID: 11400000, guid: 8b23d03e34a24a84ba59063376279ee9, type: 2}
   - {fileID: 11400000, guid: c69adb782e100794fa531a052386ec14, type: 2}
